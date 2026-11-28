@@ -60,6 +60,7 @@
   register("interface", { description: "Interface web et navigation" });
   register("portfolio", { description: "Portefeuille virtuel et suivi des positions" });
   register("research", { description: "Analyse fondamentale, veille et thèses" });
+  register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
   register("data-quality", { description: "Contrôle de récence et présence des références" });
   register("risk-engine", { description: "Concentration et simulations de portefeuille" });
   register("calculators", { description: "Calculateurs pédagogiques" });
