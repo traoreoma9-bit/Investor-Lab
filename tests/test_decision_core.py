@@ -10,7 +10,7 @@ class DecisionCoreTests(unittest.TestCase):
                 {"id": "impact", "label": "Impact", "weight": 3, "direction": "higher"},
             ],
             "alternatives": [
-                {"id": "a", "label": "Option A", "values": {"cost": 10, "impact": 80}},
+                {"id": "a", "label": "Option A", "values": {"cost": 10, "impact": 96}},
                 {"id": "b", "label": "Option B", "values": {"cost": 20, "impact": 100}},
             ],
         }
