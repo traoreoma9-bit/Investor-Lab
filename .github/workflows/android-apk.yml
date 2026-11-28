@@ -13,7 +13,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "scripts/**"
-      - "backend/**"
+      - "backend/**"\n      - "utp/**"
       - "native/**"
       - "tests/**"
       - "android-native/**"
@@ -65,7 +65,7 @@ jobs:
 
       - name: Validate JavaScript and configuration
         run: |
-          node --check app.js
+          node --check app.js\n          node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
 
