@@ -79,13 +79,13 @@ function showRuleFindings(target,result){
 $("#observationRulesForm").addEventListener("submit",e=>{
  e.preventDefault();
  const date=$("#ruleDate").value,source=$("#ruleSource").value.trim();
- const parsed=/^\\d{4}-\\d{2}-\\d{2}$/.test(date)?new Date(date+"T00:00:00"):null;
+ const parsed=/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+"T00:00:00"):null;
  const today=new Date();today.setHours(0,0,0,0);
  const future=parsed&&parsed>today,valid=parsed&&!Number.isNaN(parsed.getTime());
  const findings=[
   {rule_id:"IL-DATA-002",status:!valid||future?"blocked":"pass",message:!valid?"Date absente ou invalide.":future?"La date saisie est dans le futur.":"Date valide et non future."},
   {rule_id:"IL-DATA-001",status:source?"pass":"blocked",message:source?"Référence renseignée.":"Une source est obligatoire."},
-  {rule_id:"IL-DATA-003",status:"review",message:/^https:\\/\\//i.test(source)?"Lien HTTPS présent : vérifier l'identité du site et le document exact.":"Vérifier que la source est primaire et institutionnelle."}
+  {rule_id:"IL-DATA-003",status:"review",message:source.toLowerCase().startsWith("https://")?"Lien HTTPS présent : vérifier l'identité du site et le document exact.":"Vérifier que la source est primaire et institutionnelle."}
  ];
  const blocked=findings.some(x=>x.status==="blocked");
  showRuleFindings("#ruleObservationResult",{status:blocked?"blocked":"review_required",findings,disclaimer:"Contrôle documentaire uniquement ; il ne certifie ni l'exactitude du prix ni la conformité juridique."});
@@ -98,7 +98,7 @@ $("#legalReviewForm").addEventListener("submit",e=>{
   ["IL-LAW-002","Entrée en vigueur",!!$("#legalEffective").value,"Vérifie la date d'entrée en vigueur."],
   ["IL-LAW-002","Version actuelle",$("#legalVersion").checked,"Vérifie les modifications et abrogations."],
   ["IL-LAW-003","Champ d'application",$("#legalScope").checked,"Identifie les personnes, activités et opérations visées."],
-  ["IL-DATA-001","Source officielle",/^https:\\/\\//i.test($("#legalSource").value.trim()),"Utilise le texte ou portail officiel."]
+  ["IL-DATA-001","Source officielle",$("#legalSource").value.trim().toLowerCase().startsWith("https://"),"Utilise le texte ou portail officiel."]
  ];
  showRuleFindings("#legalReviewResult",{status:"review_required",findings:checks.map(x=>({rule_id:x[0],check:x[1],status:x[2]?"pass":"review",message:x[2]?"Information renseignée.":x[3]})),disclaimer:"Cette grille organise une revue documentaire ; elle ne détermine pas la validité ou l'applicabilité du texte."});
 });
