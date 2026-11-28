@@ -167,6 +167,30 @@ function renderKnowledge(){
  }).join(""):'<p class="muted">Aucun résultat. Essaie une autre recherche ou ajoute une connaissance.</p>';
  target.querySelectorAll("[data-knowledge-relations]").forEach(btn=>btn.addEventListener("click",()=>renderKnowledgeRelations(btn.dataset.knowledgeRelations)));
  target.querySelectorAll("[data-knowledge-delete]").forEach(btn=>btn.addEventListener("click",()=>{if(!confirm("Supprimer cette entrée de la base locale ?"))return;state.knowledge=state.knowledge.filter(x=>x.id!==btn.dataset.knowledgeDelete);save();renderKnowledge()}));
+ renderKnowledgeGraph();
+}
+
+function renderKnowledgeGraph(){
+ const target=$("#knowledgeGraph");if(!target)return;
+ const summary=$("#knowledgeGraphSummary"),detail=$("#knowledgeGraphDetail");
+ const nodes=(state.knowledge||[]).slice(0,24);
+ if(!nodes.length){target.innerHTML='<p class="muted">Ajoute des connaissances pour construire le graphe.</p>';if(summary)summary.textContent="0 entrée · 0 relation";if(detail)detail.textContent="Aucune entrée à afficher.";return}
+ const width=760,height=440,cx=width/2,cy=height/2,rx=nodes.length>1?Math.min(300,130+nodes.length*5):0,ry=nodes.length>1?Math.min(165,80+nodes.length*3):0;
+ const positioned=nodes.map((item,index)=>{const angle=-Math.PI/2+(2*Math.PI*index/nodes.length);return {...item,x:cx+rx*Math.cos(angle),y:cy+ry*Math.sin(angle)}});
+ const byId=new Map(positioned.map(x=>[x.id,x]));
+ const edges=[];
+ for(let i=0;i<positioned.length;i++)for(let j=i+1;j<positioned.length;j++){
+  const left=positioned[i],right=positioned[j],shared=(left.tags||[]).filter(t=>(right.tags||[]).includes(t)),same=left.domain===right.domain;
+  if(shared.length||same)edges.push({left,right,weight:shared.length*2+(same?1:0)});
+ }
+ edges.sort((a,b)=>b.weight-a.weight);
+ const kept=edges.slice(0,48);
+ const lines=kept.map(e=>'<line x1="'+e.left.x.toFixed(1)+'" y1="'+e.left.y.toFixed(1)+'" x2="'+e.right.x.toFixed(1)+'" y2="'+e.right.y.toFixed(1)+'" stroke="currentColor" stroke-opacity="'+Math.min(.62,.18+e.weight*.08).toFixed(2)+'" stroke-width="'+Math.min(4,1+e.weight*.35).toFixed(1)+'"><title>'+safe(e.left.title)+' ↔ '+safe(e.right.title)+' · force du lien '+e.weight+'</title></line>').join("");
+ const circles=positioned.map((n,index)=>'<g class="knowledge-node" data-knowledge-node="'+safe(n.id)+'" tabindex="0" role="button" aria-label="Ouvrir '+safe(n.title)+'"><circle cx="'+n.x.toFixed(1)+'" cy="'+n.y.toFixed(1)+'" r="12" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2"/><text x="'+n.x.toFixed(1)+'" y="'+(n.y+29).toFixed(1)+'" text-anchor="middle">'+safe(n.title.length>20?n.title.slice(0,18)+"…":n.title)+'</text></g>').join("");
+ target.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Réseau de '+positioned.length+' connaissances et '+kept.length+' liens">'+lines+circles+'</svg>';
+ if(summary)summary.textContent=positioned.length+" entrées représentées · "+kept.length+" liens thématiques"+(nodes.length>positioned.length?" · affichage limité aux 24 plus récentes":"")+(edges.length>kept.length?" · liens limités":"");
+ const selectNode=id=>{const item=byId.get(id);if(!item||!detail)return;detail.innerHTML='<div class="knowledge-entry"><b>'+safe(item.title)+'</b><p class="muted">'+safe(item.domain)+' · '+safe(knowledgeKindLabels[item.kind]||item.kind)+'</p><p>'+safe(item.content)+'</p><p class="muted">Étiquettes : '+(item.tags||[]).map(safe).join(", ")+'</p><button type="button" class="small" data-graph-relations="'+safe(item.id)+'">Afficher les relations détaillées</button></div>';detail.querySelector("[data-graph-relations]")?.addEventListener("click",()=>renderKnowledgeRelations(item.id));target.querySelectorAll(".knowledge-node").forEach(g=>g.classList.toggle("selected",g.dataset.knowledgeNode===id))};
+ target.querySelectorAll("[data-knowledge-node]").forEach(g=>{g.addEventListener("click",()=>selectNode(g.dataset.knowledgeNode));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectNode(g.dataset.knowledgeNode)}})});
 }
 function renderKnowledgeRelations(id){
  const target=$("#knowledgeRelations");if(!target)return;
@@ -189,6 +213,7 @@ $("#knowledgeForm").addEventListener("submit",e=>{
  log("Connaissance ajoutée : "+item.title);save();renderKnowledge();renderKnowledgeRelations(item.id);e.target.reset();
  if(message)message.textContent="Entrée enregistrée localement. La complétude des métadonnées ne certifie pas son exactitude.";
 });
+$("#knowledgeGraphRefresh")?.addEventListener("click",renderKnowledgeGraph);
 $("#knowledgeSearchForm").addEventListener("submit",e=>{e.preventDefault();renderKnowledge()});
 $("#knowledgeQuery").addEventListener("input",renderKnowledge);
 $("#knowledgeFilterDomain").addEventListener("change",renderKnowledge);
