@@ -214,3 +214,15 @@ Les faits exigent une source nommée, une URL HTTPS et une date. Les dates futur
 - `tests/test_knowledge_core.py` : tests de validation, provenance, recherche et relations.
 
 Les routes FastAPI ne sont pas hébergées automatiquement. L'interface de l'application fonctionne localement et conserve les entrées dans le stockage du navigateur ; les sauvegardes JSON existantes incluent les nouvelles données locales.
+
+
+## Version 1.3 — Knowledge Graph
+
+Le Knowledge Graph représente visuellement les entrées du Knowledge Core et les rapprochements thématiques entre elles.
+- L'interface locale affiche jusqu'à 24 entrées récentes dans un graphe SVG responsive et navigable.
+- Un lien est proposé lorsqu'au moins une étiquette est commune ou que les deux entrées appartiennent au même domaine.
+- La sélection d'un nœud affiche son contenu et permet d'ouvrir ses relations détaillées.
+- Le moteur Python `build_knowledge_graph` construit un graphe borné (100 nœuds et 300 liens maximum par appel) et indique les éléments omis.
+- `POST /v1/knowledge/graph` expose ce calcul pour les clients qui fournissent leurs entrées.
+
+Les liens sont des associations de classement, pas des preuves de causalité, de dépendance ou de vérité. Le graphe n'effectue aucune recherche web et ne crée pas de connaissances automatiquement. Les données demeurent locales dans l'application ; l'API ne constitue pas une base de données hébergée.
