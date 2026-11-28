@@ -130,7 +130,7 @@ function renderIntelligenceHistory(){
 function renderIntelligenceResult(item){
  const node=$("#intelligenceResult");if(!node)return;
  const sections=item.domains.map(key=>{const d=intelligenceDomains[key];if(!d)return "";return '<article class="insight-domain"><h4>'+safe(d.label)+'</h4><p class="muted">'+safe(d.focus)+'</p><b>Questions à examiner</b><ul>'+d.questions.map(q=>'<li>'+safe(q)+'</li>').join("")+'</ul><b>Indicateurs à rechercher</b><p>'+d.indicators.map(safe).join(" · ")+'</p><b>Risques à surveiller</b><ul>'+d.risks.map(q=>'<li>'+safe(q)+'</li>').join("")+'</ul></article>'}).join("");
- node.innerHTML='<p><b>'+safe(item.topic)+'</b></p>'+(item.context?'<p>'+safe(item.context)+'</p>':'')+sections+'<article class="insight-domain"><h4>Contrôles transversaux</h4><ul><li>Les hypothèses d’un domaine sont-elles compatibles avec celles des autres ?</li><li>Les coûts, bénéfices, risques et effets indirects sont-ils répartis entre les parties prenantes ?</li><li>Quelles données primaires, datées et vérifiables soutiennent chaque affirmation ?</li><li>Quelles observations conduiraient à modifier ou abandonner la conclusion ?</li></ul></article><p class="muted">Grille de réflexion locale : aucune donnée externe n'a été recherchée et aucune prédiction ou recommandation professionnelle n'est produite.</p>';
+ node.innerHTML='<p><b>'+safe(item.topic)+'</b></p>'+(item.context?'<p>'+safe(item.context)+'</p>':'')+sections+'<article class="insight-domain"><h4>Contrôles transversaux</h4><ul><li>Les hypothèses d’un domaine sont-elles compatibles avec celles des autres ?</li><li>Les coûts, bénéfices, risques et effets indirects sont-ils répartis entre les parties prenantes ?</li><li>Quelles données primaires, datées et vérifiables soutiennent chaque affirmation ?</li><li>Quelles observations conduiraient à modifier ou abandonner la conclusion ?</li></ul></article><p class="muted">Grille de réflexion locale : aucune donnée externe n’a été recherchée et aucune prédiction ou recommandation professionnelle n'est produite.</p>';
 }
 $("#intelligenceForm").addEventListener("submit",e=>{
  e.preventDefault();
@@ -142,7 +142,8 @@ $("#intelligenceForm").addEventListener("submit",e=>{
  if(!Array.isArray(state.insights))state.insights=[];
  state.insights.unshift(item);state.insights=state.insights.slice(0,20);save();
 });
-\nnav();render();\nrenderIntelligenceHistory();
+nav();render();
+renderIntelligenceHistory();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
 $("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
