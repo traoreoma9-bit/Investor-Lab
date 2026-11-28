@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><meta name="description" content="Laboratoire pédagogique BRVM et UMOA"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Investor Lab</title></head>
 <body>
 <header><small>BRVM · UMOA · SIMULATION</small><h1>Investor Lab</h1><div class="muted">Espace personnel d'analyse et d'apprentissage financier</div></header>
-<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
+<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
 <main>
 <section id="dashboard"><div class="notice"><strong>Mode pédagogique uniquement.</strong> Les données de marché sont saisies manuellement et ne constituent pas des cours en temps réel. Aucun ordre financier réel n'est exécuté. Toute décision réelle doit être encadrée par un représentant légal et un intermédiaire agréé.</div><h2>Tableau de bord</h2><div class="grid"><div class="card"><span class="muted">Liquidités virtuelles</span><strong class="metric" id="cash">1 000 FCFA</strong></div><div class="card"><span class="muted">Valeur des positions</span><strong class="metric" id="portfolioValue">0 FCFA</strong></div><div class="card"><span class="muted">Coût d'acquisition estimé</span><strong class="metric" id="invested">0 FCFA</strong></div></div><div class="card"><h3>Premiers pas</h3><p class="muted">1. Ajoute des observations de marché avec leur source et leur date. 2. Simule des achats et ventes dans le portefeuille virtuel. 3. Utilise les calculateurs pour comprendre les mécanismes.</p></div></section>
 <section id="portfolio" hidden><h2>Portefeuille virtuel</h2><div class="notice">Capital de départ : 1 000 FCFA. Les opérations sont fictives et stockées sur cet appareil. Le prix utilisé est celui que tu saisis.</div><div class="card"><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Symbole</th><th>Qté</th><th>Prix moyen</th><th>Prix saisi</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div></div><div class="card"><h3>Simuler un achat</h3><form id="buyForm"><label>Symbole<input id="buySymbol" required maxlength="12" placeholder="Ex. ABC"></label><label>Quantité<input id="buyQty" required type="number" min="1" step="1"></label><label>Prix unitaire (FCFA)<input id="buyPrice" required type="number" min="1" step="1"></label><label>Frais estimés (FCFA)<input id="buyFee" type="number" min="0" step="1" value="0"></label><button class="primary">Simuler l'achat</button></form></div><div class="card"><h3>Historique des opérations</h3><ul id="txRows"></ul></div></section>
@@ -72,6 +72,55 @@
 <div class="card"><h3>Calendrier des événements</h3><p class="muted">Enregistre les dates à vérifier : résultats, assemblées générales, détachement de dividendes, adjudications, échéances obligataires ou décisions réglementaires.</p>
 <form id="eventForm"><label>Type d'événement<select id="eventType"><option>Résultats financiers</option><option>Assemblée générale</option><option>Dividende</option><option>Adjudication obligataire</option><option>Échéance obligataire</option><option>Réglementation</option><option>Autre</option></select></label><label>Date<input id="eventDate" type="date" required></label><label>Entreprise / organisme<input id="eventEntity" required></label><label>Source / lien<input id="eventSource" required></label><label style="grid-column:1/-1">Détail et statut de vérification<textarea id="eventDetail" required placeholder="Précise si la date est officielle, annoncée ou à confirmer."></textarea></label><button class="primary">Ajouter au calendrier</button></form>
 <ul id="eventRows"></ul></div>
+</section>
+
+<section id="rules" hidden>
+<h2>Règles, conformité documentaire et droit</h2>
+<div class="notice"><strong>Référentiel de contrôle, pas avis juridique.</strong> Investor Lab utilise des sources institutionnelles comme points de départ. Les textes peuvent être modifiés et leur application dépend du pays, de l'activité, du produit et de la situation. Une fiche ou un contrôle vert ne certifie jamais la conformité d'une opération.</div>
+<div class="grid">
+<div class="card"><span class="muted">Périmètre prioritaire</span><strong class="metric">OHADA · UMOA</strong><span class="muted">Droit des affaires, marché financier régional et cadre monétaire.</span></div>
+<div class="card"><span class="muted">Contrôles intégrés</span><strong class="metric">7 règles</strong><span class="muted">Traçabilité, dates, juridiction, version, champ d'application et limites produit.</span></div>
+<div class="card"><span class="muted">Dernière vérification du catalogue</span><strong class="metric">28/11/2026</strong><span class="muted">La date porte sur les liens institutionnels référencés, pas sur chaque texte consolidé.</span></div>
+</div>
+<div class="card"><h3>Bibliothèque de sources institutionnelles</h3>
+<ul>
+<li><b>OHADA — Actes uniformes :</b> sociétés commerciales, comptabilité, droit commercial, sûretés et procédures collectives. <a href="https://www.ohada.org/en/uniform-acts/" target="_blank" rel="noopener">Consulter le catalogue officiel</a></li>
+<li><b>OHADA — Traité :</b> cadre d'adoption et d'application des Actes uniformes. <a href="https://www.ohada.org/traite-relatif-a-lharmonisation-du-droit-des-affaires-en-afrique/" target="_blank" rel="noopener">Lire le traité</a></li>
+<li><b>AMF-UMOA — Organisation et réglementation :</b> cadre du marché financier régional, règlement général et textes complémentaires. <a href="https://www.amf-umoa.org/reglementation/organisation" target="_blank" rel="noopener">Consulter le portail réglementaire</a></li>
+<li><b>AMF-UMOA — Convention et annexe :</b> organisation, compétences et contrôle du régulateur. <a href="https://www.amf-umoa.org/reglementation/convention" target="_blank" rel="noopener">Consulter les textes</a></li>
+<li><b>BCEAO — Cadre institutionnel :</b> Traité de l'UMOA, statuts et institutions monétaires. <a href="https://www.bceao.int/fr/content/cadre-institutionnel" target="_blank" rel="noopener">Consulter la BCEAO</a></li>
+</ul>
+<p class="muted">Un portail institutionnel est un point d'entrée. Avant toute conclusion, ouvre le texte précis, relève son numéro, sa date, sa publication officielle, son entrée en vigueur, ses modifications et son champ d'application.</p></div>
+<div class="card"><h3>Contrôle d'une observation financière</h3>
+<p class="muted">Le moteur bloque les dates invalides/futures et les observations sans source. Il demande encore une vérification humaine de l'éditeur et du contenu.</p>
+<form id="observationRulesForm">
+<label>Date de l'observation<input id="ruleDate" type="date" required></label>
+<label>Source ou lien officiel<input id="ruleSource" required placeholder="https://… ou nom de la publication"></label>
+<button class="primary">Lancer le contrôle</button>
+</form>
+<div id="ruleObservationResult" class="rule-results" aria-live="polite">Aucun contrôle lancé.</div>
+</div>
+<div class="card"><h3>Revue documentaire d'un texte juridique</h3>
+<p class="muted">Cette grille vérifie la présence des informations nécessaires à une revue. Elle ne détermine pas si le texte est applicable à ta situation.</p>
+<form id="legalReviewForm">
+<label>Juridiction / territoire<input id="legalJurisdiction" required placeholder="Ex. UMOA, Côte d'Ivoire, OHADA"></label>
+<label>Date de publication<input id="legalPublication" type="date" required></label>
+<label>Date d'entrée en vigueur (si vérifiée)<input id="legalEffective" type="date"></label>
+<label>Lien HTTPS officiel<input id="legalSource" type="url" required placeholder="https://…"></label>
+<label class="check-label"><input id="legalVersion" type="checkbox"> J'ai vérifié les modifications et abrogations</label>
+<label class="check-label"><input id="legalScope" type="checkbox"> J'ai identifié le champ d'application</label>
+<button class="primary">Évaluer la complétude</button>
+</form>
+<div id="legalReviewResult" class="rule-results" aria-live="polite">Aucune revue lancée.</div>
+</div>
+<div class="card"><h3>Principes de conception</h3><ul>
+<li><b>Hiérarchie :</b> distinguer traité, loi, règlement, décision, instruction, circulaire et documentation explicative.</li>
+<li><b>Temporalité :</b> enregistrer publication, entrée en vigueur, date de consultation et version consolidée.</li>
+<li><b>Compétence :</b> identifier l'autorité émettrice et le territoire concerné.</li>
+<li><b>Traçabilité :</b> chaque conclusion doit pointer vers un texte et un article précis.</li>
+<li><b>Incertitude :</b> si une version ou une interprétation n'est pas confirmée, afficher « à vérifier » plutôt que conclure.</li>
+<li><b>Protection :</b> le produit reste en simulation éducative, sans exécution d'ordres ni transfert d'argent.</li>
+</ul></div>
 </section>
 <section id="tools" hidden><h2>Laboratoire de calcul</h2><div class="card"><h3>Capitalisation avec versements mensuels</h3><p class="muted">Simulation mathématique à taux constant, sans impôts, frais ni variation de marché. Ce n'est pas une prévision.</p><form id="compoundForm"><label>Capital initial (FCFA)<input id="cCapital" type="number" min="0" value="10000" required></label><label>Taux mensuel (%)<input id="cRate" type="number" step="0.01" value="1" required></label><label>Nombre de mois<input id="cMonths" type="number" min="1" max="1200" value="12" required></label><label>Versement mensuel<input id="cMonthly" type="number" min="0" value="0"></label><button class="primary">Calculer</button></form><p id="compoundResult" class="metric" aria-live="polite">—</p><p id="compoundGain" class="muted"></p></div><div class="card"><h3>Coupon obligataire annuel brut</h3><p class="muted">Estimation simplifiée : nominal × taux facial × quantité. Ne tient pas compte de la fiscalité, du prix d'achat ni des conditions de l'émission.</p><form id="couponForm"><label>Nominal par obligation (FCFA)<input id="nominal" type="number" min="1" value="10000"></label><label>Taux facial annuel (%)<input id="couponRate" type="number" min="0" step="0.01" value="6"></label><label>Nombre d'obligations<input id="couponQty" type="number" min="1" value="1"></label><button class="primary">Estimer le coupon</button></form><p id="couponResult" class="metric" aria-live="polite">—</p></div></section>
 <section id="journal" hidden><h2>Journal d'investissement</h2><div class="card"><form id="journalForm"><label style="grid-column:1/-1">Note / raisonnement<textarea id="journalText" required placeholder="Pourquoi cette entreprise t'intéresse ? Quels risques vois-tu ?"></textarea></label><button class="primary">Ajouter au journal</button></form></div><div class="card"><ul id="journalRows"></ul></div></section>
