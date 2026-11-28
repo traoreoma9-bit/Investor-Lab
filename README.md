@@ -262,3 +262,15 @@ Simulation Core propose une projection pédagogique déterministe d'une activit�
 - Module UTP `simulation-core` ajouté aux runtimes Python et JavaScript.
 
 Limites : croissance, marge, fiscalité et investissements sont supposés constants ; dette supposée constante ; pas de BFR, remboursement, inflation, amortissement, change, saisonnalité ni concurrence. L'indicateur après investissement n'est pas un flux de trésorerie normalisé. Aucune donnée externe n'est récupérée et aucun résultat ne constitue une prévision ou un conseil financier.
+
+
+## Version 1.7 — Market Simulation
+
+Market Simulation modélise un marché fictif à partir de courbes stylisées d'offre et de demande à élasticité constante. L'utilisateur définit le prix initial, les quantités de base, les élasticités, les chocs de demande et d'offre, la vitesse d'ajustement et l'horizon (1 à 24 périodes).
+
+- `backend/market_simulation.py` : calcul déterministe avec validation des paramètres.
+- `POST /v1/market/simulate` : endpoint de simulation.
+- `tests/test_market_simulation.py` : tests de chocs, de pression sur les prix et de validation.
+- Interface mobile « Marché simulé » et module UTP enregistré dans les runtimes Python et JavaScript.
+
+Le modèle suppose des chocs et élasticités constants et un ajustement partiel du prix. Il ignore les stocks, délais de production, coûts, concurrence stratégique, anticipations et interventions publiques. Les quantités sont abstraites : il ne représente ni la BRVM ni un carnet d'ordres. Aucun flux réel n'est connecté ; les résultats ne sont ni des prévisions, ni des prix cibles, ni des conseils financiers.
