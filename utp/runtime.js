@@ -60,6 +60,8 @@
   register("interface", { description: "Interface web et navigation" });
   register("portfolio", { description: "Portefeuille virtuel et suivi des positions" });
   register("research", { description: "Analyse fondamentale, veille et thèses" });
+  register("data-quality", { description: "Contrôle de récence et présence des références" });
+  register("risk-engine", { description: "Concentration et simulations de portefeuille" });
   register("calculators", { description: "Calculateurs pédagogiques" });
   register("python-engine", { description: "Moteur Python facultatif via API locale ou distante sécurisée" });
   register("c-finance-core", { description: "Bibliothèque C appelée par le moteur Python lorsqu'elle est compilée" });
