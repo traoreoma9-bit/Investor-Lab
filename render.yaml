@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: investor-lab-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: INVESTOR_LAB_CORS_ORIGINS
+        value: https://traoreoma9-bit.github.io,https://localhost,capacitor://localhost,http://localhost
