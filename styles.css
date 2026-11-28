@@ -51,3 +51,7 @@
 .news-theme li{padding:9px 0;border-top:1px solid rgba(130,160,170,.16);overflow-wrap:anywhere}
 .news-theme li small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .news-theme li p{font-size:12px;line-height:1.45;margin:6px 0}
+
+/* Automatic news collection: hide advanced source configuration in normal use. */
+#newsFeedForm label{display:none!important}
+#newsFeedForm{grid-template-columns:1fr!important}
