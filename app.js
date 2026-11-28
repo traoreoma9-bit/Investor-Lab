@@ -23,6 +23,91 @@ function observationQuality(item){
  return {score,label,age};
 }
 
+
+function formatMarketValue(value){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:4}).format(Number(value)||0)}
+function renderMarketLineChart(items,mode){
+ const node=$("#marketPriceChart");if(!node)return;
+ if(!items.length){node.innerHTML='<p class="muted">Aucune observation pour cet actif.</p>';return}
+ const data=items.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const width=760,height=270,left=62,right=24,top=18,bottom=48;
+ const values=data.map(x=>Number(x.price)).filter(Number.isFinite);
+ if(!values.length){node.innerHTML='<p class="muted">Valeurs non exploitables.</p>';return}
+ let min=Math.min(...values),max=Math.max(...values);
+ if(min===max){const pad=Math.max(Math.abs(min)*.05,1);min-=pad;max+=pad}
+ const x=i=>data.length===1?(left+width-right)/2:left+i*(width-left-right)/Math.max(1,data.length-1);
+ const y=v=>top+(max-v)*(height-top-bottom)/(max-min);
+ const ticks=Array.from({length:5},(_,i)=>max-(max-min)*i/4);
+ const grid=ticks.map(v=>'<line x1="'+left+'" y1="'+y(v)+'" x2="'+(width-right)+'" y2="'+y(v)+'" class="chart-grid"/><text x="'+(left-9)+'" y="'+(y(v)+4)+'" text-anchor="end" class="chart-axis">'+formatMarketValue(v)+'</text>').join("");
+ let marks="";
+ if(mode==="bar"){
+  const slot=(width-left-right)/Math.max(1,data.length),barW=Math.max(5,Math.min(34,slot*.58));
+  marks=data.map((d,i)=>'<rect x="'+(x(i)-barW/2)+'" y="'+y(d.price)+'" width="'+barW+'" height="'+Math.max(1,height-bottom-y(d.price))+'" rx="3" class="chart-bar"><title>'+safe(d.date)+' · '+formatMarketValue(d.price)+'</title></rect>').join("");
+ }else{
+  const points=data.map((d,i)=>x(i)+","+y(d.price)).join(" ");
+  marks='<polyline points="'+points+'" class="chart-line"/>'+data.map((d,i)=>'<circle cx="'+x(i)+'" cy="'+y(d.price)+'" r="4" class="chart-point"><title>'+safe(d.date)+' · '+formatMarketValue(d.price)+'</title></circle>').join("");
+ }
+ const labels=data.map((d,i)=>((i===0||i===data.length-1||data.length<=6)?'<text x="'+x(i)+'" y="'+(height-17)+'" text-anchor="middle" class="chart-axis">'+safe(d.date.slice(5))+'</text>':"")).join("");
+ node.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Historique des valeurs saisies">'+grid+marks+labels+'</svg>';
+}
+function renderCategoryBars(items){
+ const node=$("#marketCategoryChart");if(!node)return;
+ if(!items.length){node.innerHTML='<p class="muted">Aucune observation.</p>';return}
+ const counts={};items.forEach(x=>{const k=x.category||"Action";counts[k]=(counts[k]||0)+1});
+ const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]),max=Math.max(...rows.map(x=>x[1]),1);
+ node.innerHTML='<div class="category-bars">'+rows.map(x=>'<div class="category-row"><span>'+safe(x[0])+'</span><div class="category-track"><i style="width:'+(x[1]/max*100)+'%"></i></div><b>'+x[1]+'</b></div>').join("")+'</div>';
+}
+function renderAllocation(nodeId,positions){
+ const node=$(nodeId);if(!node)return;
+ const total=positions.reduce((s,p)=>s+p.qty*p.price,0);
+ if(!positions.length||total<=0){node.innerHTML='<p class="muted">Aucune position virtuelle valorisée.</p>';return}
+ const palette=["#49d6c5","#78a9ff","#e5b85c","#d6a3ff","#ff8d8d","#91c98b","#e99dca","#9ab3c5"];
+ let offset=0;
+ const circles=positions.map((p,i)=>{
+  const share=p.qty*p.price/total,circ=2*Math.PI*42,dash=share*circ,part='<circle cx="54" cy="54" r="42" fill="none" stroke="'+palette[i%palette.length]+'" stroke-width="15" stroke-dasharray="'+dash+' '+(circ-dash)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 54 54)"/>';
+  offset+=dash;return part;
+ }).join("");
+ const legend=positions.map((p,i)=>'<div class="allocation-item"><i style="background:'+palette[i%palette.length]+'"></i><span>'+safe(p.symbol)+'</span><b>'+((p.qty*p.price/total)*100).toFixed(1)+' %</b></div>').join("");
+ node.innerHTML='<div class="allocation-layout"><svg viewBox="0 0 108 108" role="img" aria-label="Répartition du portefeuille">'+circles+'<text x="54" y="52" text-anchor="middle" class="donut-total">'+positions.length+'</text><text x="54" y="64" text-anchor="middle" class="donut-caption">actifs</text></svg><div class="allocation-legend">'+legend+'</div></div>';
+}
+function renderPortfolioRisk(){
+ const node=$("#portfolioRiskChart");if(!node)return;
+ const total=state.positions.reduce((s,p)=>s+p.qty*p.price,0);
+ if(!state.positions.length||total<=0){node.innerHTML='<p class="muted">Ajoute des positions virtuelles valorisées.</p>';return}
+ const rows=state.positions.map(p=>({symbol:p.symbol,weight:p.qty*p.price/total*100})).sort((a,b)=>b.weight-a.weight);
+ const hhi=rows.reduce((s,p)=>s+(p.weight/100)**2,0)*10000;
+ node.innerHTML='<p><b>Concentration HHI :</b> '+hhi.toFixed(0)+' / 10 000</p><p><b>Nombre effectif de positions :</b> '+(10000/hhi).toFixed(2)+'</p>'+rows.map(p=>'<div class="category-row"><span>'+safe(p.symbol)+'</span><div class="category-track"><i style="width:'+p.weight+'%"></i></div><b>'+p.weight.toFixed(1)+' %</b></div>').join("")+'<p class="muted">Indicateurs descriptifs de concentration, pas une mesure complète du risque.</p>';
+}
+function renderMarketCharts(){
+ const items=Array.isArray(state.market)?state.market:[];
+ const symbols=[...new Set(items.map(x=>String(x.symbol||"").trim()).filter(Boolean))].sort();
+ const select=$("#marketChartSymbol"),type=$("#marketChartType");
+ if(select){const current=select.value;select.innerHTML=symbols.map(s=>'<option value="'+safe(s)+'">'+safe(s)+'</option>').join("")||'<option value="">Aucun actif</option>';select.value=symbols.includes(current)?current:(symbols[0]||"")}
+ const chosen=select?.value||symbols[0];
+ renderMarketLineChart(items.filter(x=>x.symbol===chosen),type?.value||"line");
+ const note=$("#marketChartNote"),series=items.filter(x=>x.symbol===chosen).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(note){
+  if(series.length>1){const first=Number(series[0].price),last=Number(series[series.length-1].price),change=first?((last/first)-1)*100:null;note.textContent=series.length+" observations · "+series[0].date+" → "+series[series.length-1].date+" · variation entre la première et la dernière valeur saisie : "+(change===null?"—":(change>=0?"+":"")+change.toFixed(2)+" %")+". Ce n'est pas une performance officielle."}
+  else note.textContent=series.length?"Une seule observation : la courbe ne permet pas de calculer une variation.":"Aucune série disponible.";
+ }
+ renderCategoryBars(items);
+ const count=$("#marketCount"),assets=$("#marketAssets"),last=$("#marketLastDate"),summary=$("#dashboardMarketSummary");
+ if(count)count.textContent=String(items.length);
+ if(assets)assets.textContent=String(symbols.length);
+ const latest=items.map(x=>x.date).filter(Boolean).sort().slice(-1)[0]||"—";
+ if(last)last.textContent=latest;
+ if(summary)summary.textContent=items.length?items.length+" observation(s) sur "+symbols.length+" actif(s). Dernière date saisie : "+latest+". Les cours automatiques BRVM ne sont pas connectés.":"Aucune observation enregistrée. Le terminal officiel BRVM est accessible dans l'onglet Marchés.";
+ const changeNode=$("#marketChangeTable");
+ if(changeNode){
+  const changes=symbols.map(symbol=>{
+   const rows=items.filter(x=>x.symbol===symbol).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+   if(rows.length<2)return {symbol,category:rows[0]?.category||"—",from:"—",to:formatMarketValue(rows[0]?.price),change:null};
+   const a=Number(rows[0].price),b=Number(rows[rows.length-1].price);
+   return {symbol,category:rows[0].category||"Action",from:formatMarketValue(a),to:formatMarketValue(b),change:a?((b/a)-1)*100:null};
+  });
+  changeNode.innerHTML=changes.length?'<table><thead><tr><th>Actif</th><th>Catégorie</th><th>Première valeur</th><th>Dernière valeur</th><th>Variation saisie</th></tr></thead><tbody>'+changes.map(x=>'<tr><td>'+safe(x.symbol)+'</td><td>'+safe(x.category)+'</td><td>'+x.from+'</td><td>'+x.to+'</td><td>'+(x.change===null?"—":(x.change>=0?"+":"")+x.change.toFixed(2)+" %")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted">Aucune observation.</p>';
+ }
+}
+
 function render(){
 const value=state.positions.reduce((a,p)=>a+p.qty*p.price,0);
 $("#cash").textContent=money(state.cash);$("#portfolioValue").textContent=money(value);$("#invested").textContent=money(state.positions.reduce((a,p)=>a+p.qty*p.avg,0));
@@ -34,7 +119,11 @@ const futureCount=qualityItems.filter(q=>q.label==="Date future").length;
 const qSummary=$("#marketQualitySummary");
 if(qSummary)qSummary.textContent=averageQuality===null?"Aucune observation enregistrée.":"Score moyen indicatif : "+averageQuality+"/100 · "+staleCount+" observation(s) de plus de 30 jours · "+futureCount+" date(s) future(s). Ce score ne vérifie pas l'authenticité des sources.";
 
-$("#marketRows").innerHTML=state.market.length?state.market.map(m=>{const q=observationQuality(m);return `<tr><td>${safe(m.symbol)}</td><td>${safe(m.name)}</td><td>${money(m.price)}</td><td>${safe(m.date)}</td><td>${safe(m.source)}</td><td>${q.score}/100 · ${safe(q.label)}</td></tr>`}).join(""):'<tr><td colspan="6">Aucune donnée saisie. Ne pas considérer les exemples comme des cours actuels.</td></tr>';
+$("#marketRows").innerHTML=state.market.length?state.market.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(m=>{const q=observationQuality(m);return `<tr><td>${safe(m.symbol)}</td><td>${safe(m.name)}</td><td>${safe(m.category||"Action")}</td><td>${formatMarketValue(m.price)} ${safe(m.unit||"FCFA")}</td><td>${safe(m.date)}</td><td>${safe(m.source)}</td><td>${q.score}/100 · ${safe(q.label)}</td></tr>`}).join(""):'<tr><td colspan="7">Aucune donnée saisie. Ne pas considérer les exemples comme des cours actuels.</td></tr>';
+renderMarketCharts();
+renderAllocation("#portfolioAllocationChart",state.positions);
+renderAllocation("#dashboardPortfolioChart",state.positions);
+renderPortfolioRisk();
 $("#journalRows").innerHTML=state.journal.slice().reverse().map(j=>`<li><b>${safe(j.date)}</b> — ${safe(j.text)}</li>`).join("")||"<li>Ton journal est vide.</li>";
 $("#txRows").innerHTML=state.transactions.slice().reverse().map(t=>`<li>${safe(t.date)} — ${safe(t.type)} ${safe(t.symbol)} : ${money(t.amount)}</li>`).join("")||"<li>Aucune transaction virtuelle.</li>";
 
@@ -372,7 +461,9 @@ $("#compareForm").addEventListener("submit",e=>{e.preventDefault();const a=state
 
 $("#buyForm").addEventListener("submit",e=>{e.preventDefault();const symbol=$("#buySymbol").value.trim().toUpperCase(),qty=num($("#buyQty").value),price=num($("#buyPrice").value),fee=num($("#buyFee").value||0),cost=qty*price+fee;if(!symbol||qty<=0||price<=0||fee<0)return alert("Vérifie les valeurs saisies.");if(cost>state.cash)return alert("Solde virtuel insuffisant.");let p=state.positions.find(x=>x.symbol===symbol);if(p){p.avg=(p.qty*p.avg+qty*price)/(p.qty+qty);p.qty+=qty;p.price=price}else state.positions.push({symbol,qty,avg:price,price});state.cash-=cost;state.transactions.push({date:new Date().toLocaleString("fr-FR"),type:"ACHAT VIRTUEL",symbol,amount:cost});log("Achat virtuel de "+qty+" "+symbol);save();e.target.reset()});
 $("#positions").addEventListener("click",e=>{const i=e.target.dataset.sell;if(i===undefined)return;const p=state.positions[Number(i)];const q=Number(prompt("Quantité à vendre (maximum "+p.qty+")"));if(!Number.isFinite(q)||q<=0||q>p.qty)return alert("Quantité invalide.");const amount=q*p.price;p.qty-=q;state.cash+=amount;state.transactions.push({date:new Date().toLocaleString("fr-FR"),type:"VENTE VIRTUELLE",symbol:p.symbol,amount});log("Vente virtuelle de "+q+" "+p.symbol);if(p.qty===0)state.positions.splice(Number(i),1);save()});
-$("#marketForm").addEventListener("submit",e=>{e.preventDefault();state.market.push({symbol:$("#mSymbol").value.trim().toUpperCase(),name:$("#mName").value.trim(),price:num($("#mPrice").value),date:$("#mDate").value,source:$("#mSource").value.trim()||"Non précisée"});log("Ajout d'une observation de marché pour "+$("#mSymbol").value);save();e.target.reset()});
+$("#marketChartSymbol")?.addEventListener("change",renderMarketCharts);
+$("#marketChartType")?.addEventListener("change",renderMarketCharts);
+$("#marketForm").addEventListener("submit",e=>{e.preventDefault();state.market.push({symbol:$("#mSymbol").value.trim().toUpperCase(),name:$("#mName").value.trim(),category:$("#mCategory").value||"Action",price:num($("#mPrice").value),unit:$("#mUnit").value.trim()||"FCFA",date:$("#mDate").value,source:$("#mSource").value.trim()||"Non précisée"});log("Ajout d'une observation de marché pour "+$("#mSymbol").value);save();e.target.reset()});
 $("#compoundForm").addEventListener("submit",e=>{e.preventDefault();const capital=num($("#cCapital").value),rate=num($("#cRate").value)/100,months=num($("#cMonths").value),monthly=num($("#cMonthly").value||0);if(capital<0||rate<=-1||months<1||months>1200)return alert("Valeurs invalides.");let total=capital;for(let i=0;i<months;i++)total=total*(1+rate)+monthly;$("#compoundResult").textContent=money(total);$("#compoundGain").textContent="Écart par rapport aux versements : "+money(total-capital-monthly*months)});
 $("#couponForm").addEventListener("submit",e=>{e.preventDefault();const nominal=num($("#nominal").value),rate=num($("#couponRate").value),qty=num($("#couponQty").value);if(nominal<=0||rate<0||qty<=0)return alert("Valeurs invalides.");$("#couponResult").textContent=money(nominal*rate/100*qty)+" par an (estimation brute)"});
 $("#journalForm").addEventListener("submit",e=>{e.preventDefault();const t=$("#journalText").value.trim();if(!t)return;log(t);save();e.target.reset()});
