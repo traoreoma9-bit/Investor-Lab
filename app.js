@@ -1,13 +1,13 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[]};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n)||0)+" FCFA";
 const num=v=>Number(String(v).replace(",","."));
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory()};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.page)}))}
 function observationQuality(item){
@@ -102,7 +102,42 @@ $("#legalReviewForm").addEventListener("submit",e=>{
  ];
  showRuleFindings("#legalReviewResult",{status:"review_required",findings:checks.map(x=>({rule_id:x[0],check:x[1],status:x[2]?"pass":"review",message:x[2]?"Information renseignée.":x[3]})),disclaimer:"Cette grille organise une revue documentaire ; elle ne détermine pas la validité ou l'applicabilité du texte."});
 });
-nav();render();
+
+const intelligenceDomains={
+finance:{label:"Finance",focus:"capital, trésorerie, rentabilité, financement et risques",questions:["Quels revenus, coûts et flux de trésorerie sont vérifiables ?","Quelles hypothèses de financement et de liquidité sont nécessaires ?","Quel scénario défavorable reste supportable ?"],indicators:["revenu","marge","trésorerie","endettement","sensibilité"],risks:["données financières incomplètes","croissance surestimée","manque de liquidité"]},
+psychology:{label:"Psychologie & comportement",focus:"besoins humains, motivation, biais cognitifs, confiance et expérience",questions:["Quels besoins réels des personnes sont concernés ?","Quels biais peuvent fausser la décision (ancrage, confirmation, excès de confiance) ?","Le dispositif respecte-t-il l'autonomie, le consentement et la dignité ?"],indicators:["compréhension","satisfaction","retours qualitatifs","taux d'abandon"],risks:["biais de confirmation","pression sociale","conception manipulatrice ou collecte excessive"]},
+commerce:{label:"Commerce & stratégie",focus:"clients, proposition de valeur, concurrence, prix et distribution",questions:["Quel problème concret est résolu et pour quel segment ?","Comment la valeur est-elle délivrée et distribuée ?","Quelles preuves montrent une demande réelle ?"],indicators:["coût d'acquisition","rétention","conversion","marge brute"],risks:["demande surestimée","dépendance fournisseur","marge insuffisante"]},
+technology:{label:"Technologie & ingénierie",focus:"architecture, faisabilité, performance, maintenabilité et sécurité",questions:["Le système peut-il être construit avec les ressources disponibles ?","Quelles dépendances et quels points de défaillance existent ?","Comment tester, maintenir et faire évoluer la solution ?"],indicators:["disponibilité","latence","taux d'erreur","coût d'exploitation","tests"],risks:["dette technique","dépendance fournisseur","faille de sécurité","obsolescence"]},
+economics:{label:"Économie & politiques publiques",focus:"inflation, taux, emploi, productivité, monnaie et commerce extérieur",questions:["Quels facteurs macroéconomiques influencent le sujet ?","Quels effets indirects peuvent apparaître ?","Qui supporte les coûts et qui bénéficie des gains ?"],indicators:["inflation","taux d'intérêt","emploi","productivité","change"],risks:["choc macroéconomique","corrélation confondue avec causalité","effets distributifs ignorés"]},
+law:{label:"Droit & conformité",focus:"juridiction, textes applicables, obligations, contrats et données",questions:["Quelle juridiction et quelles autorités sont compétentes ?","Quels textes précis, versions et articles doivent être consultés ?","Quelles autorisations et responsabilités peuvent exister ?"],indicators:["textes cités","dates d'effet","obligations identifiées","contrôles documentés"],risks:["texte obsolète","mauvaise juridiction","champ d'application mal compris"]},
+geopolitics:{label:"Géopolitique",focus:"acteurs, institutions, dépendances, stabilité et chaînes d'approvisionnement",questions:["Quels acteurs et intérêts sont en présence ?","Quelles dépendances transfrontalières sont critiques ?","Quels scénarios politiques changeraient les hypothèses ?"],indicators:["concentration géographique","délais logistiques","exposition réglementaire"],risks:["rupture d'approvisionnement","instabilité institutionnelle","changement de politique commerciale"]},
+environment:{label:"Environnement & durabilité",focus:"ressources, énergie, émissions, déchets et résilience",questions:["Quelles ressources le projet consomme-t-il ?","Quels impacts directs et indirects doivent être mesurés ?","Comment prévenir et réduire ces impacts ?"],indicators:["énergie","eau","émissions","déchets","durée de vie"],risks:["externalités ignorées","rareté des ressources","risques climatiques"]},
+science:{label:"Sciences & recherche",focus:"hypothèses, protocoles, mesures, reproductibilité et incertitude",questions:["Quelle hypothèse peut être réfutée ?","Quelles mesures permettent de la tester ?","Quelles limites expérimentales doivent être publiées ?"],indicators:["qualité des mesures","reproductibilité","marge d'erreur","taille d'échantillon"],risks:["biais de mesure","causalité injustifiée","résultats non reproductibles"]},
+security:{label:"Cybersécurité & données",focus:"confidentialité, intégrité, disponibilité, accès et sauvegardes",questions:["Quelles données sont réellement nécessaires ?","Qui peut accéder à quoi et pourquoi ?","Comment détecter, contenir et corriger un incident ?"],indicators:["droits d'accès","incidents","sauvegardes testées","vulnérabilités corrigées"],risks:["fuite de données","accès non autorisé","perte ou altération"]},
+operations:{label:"Opérations & organisation",focus:"processus, compétences, capacités, qualité, délais et continuité",questions:["Quelles étapes sont nécessaires pour délivrer le résultat ?","Quelles ressources et compétences sont critiques ?","Quel plan de continuité existe en cas de panne ?"],indicators:["délais","taux de défaut","capacité","coût unitaire","charge de travail"],risks:["goulot d'étranglement","dépendance à une personne clé","qualité instable"]}
+};
+function renderIntelligenceHistory(){
+ const node=$("#intelligenceHistory");if(!node)return;
+ const rows=Array.isArray(state.insights)?state.insights:[];
+ node.innerHTML=rows.length?rows.map((x,i)=>'<div class="insight-history-item"><b>'+safe(x.topic)+'</b><small>'+safe(x.date)+' · '+safe(x.domains.map(k=>intelligenceDomains[k]?.label||k).join(", "))+'</small><button type="button" class="small" data-insight="'+i+'">Afficher</button></div>').join(""):'<p class="muted">Aucune analyse enregistrée sur cet appareil.</p>';
+ node.querySelectorAll("[data-insight]").forEach(btn=>btn.addEventListener("click",()=>{const item=rows[Number(btn.dataset.insight)];if(item)renderIntelligenceResult(item)}));
+}
+function renderIntelligenceResult(item){
+ const node=$("#intelligenceResult");if(!node)return;
+ const sections=item.domains.map(key=>{const d=intelligenceDomains[key];if(!d)return "";return '<article class="insight-domain"><h4>'+safe(d.label)+'</h4><p class="muted">'+safe(d.focus)+'</p><b>Questions à examiner</b><ul>'+d.questions.map(q=>'<li>'+safe(q)+'</li>').join("")+'</ul><b>Indicateurs à rechercher</b><p>'+d.indicators.map(safe).join(" · ")+'</p><b>Risques à surveiller</b><ul>'+d.risks.map(q=>'<li>'+safe(q)+'</li>').join("")+'</ul></article>'}).join("");
+ node.innerHTML='<p><b>'+safe(item.topic)+'</b></p>'+(item.context?'<p>'+safe(item.context)+'</p>':'')+sections+'<article class="insight-domain"><h4>Contrôles transversaux</h4><ul><li>Les hypothèses d’un domaine sont-elles compatibles avec celles des autres ?</li><li>Les coûts, bénéfices, risques et effets indirects sont-ils répartis entre les parties prenantes ?</li><li>Quelles données primaires, datées et vérifiables soutiennent chaque affirmation ?</li><li>Quelles observations conduiraient à modifier ou abandonner la conclusion ?</li></ul></article><p class="muted">Grille de réflexion locale : aucune donnée externe n'a été recherchée et aucune prédiction ou recommandation professionnelle n'est produite.</p>';
+}
+$("#intelligenceForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const topic=$("#intelligenceTopic").value.trim(),context=$("#intelligenceContext").value.trim();
+ const domains=[...document.querySelectorAll('input[name="intelligenceDomain"]:checked')].map(x=>x.value);
+ if(!topic||!domains.length){alert("Ajoute un sujet et sélectionne au moins une discipline.");return}
+ const item={topic,context,domains,date:new Date().toLocaleDateString("fr-FR")};
+ renderIntelligenceResult(item);
+ if(!Array.isArray(state.insights))state.insights=[];
+ state.insights.unshift(item);state.insights=state.insights.slice(0,20);save();
+});
+\nnav();render();\nrenderIntelligenceHistory();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
 $("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
