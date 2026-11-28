@@ -3,6 +3,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from .engine import company_metrics, portfolio_summary, compound_future_value, bond_annual_coupon
 from .data_quality import assess_observation
+from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, review_legal_text
 from utp.runtime import create_investor_lab_runtime
 
 utp_runtime = create_investor_lab_runtime()
@@ -42,12 +43,38 @@ class ObservationQualityInput(BaseModel):
     observed_date: str
     source: str = ""
 
+class LegalReviewInput(BaseModel):
+    jurisdiction: str = ""
+    publication_date: str = ""
+    effective_date: str = ""
+    official_source: str = ""
+    current_version_checked: bool = False
+    scope_defined: bool = False
+
 @app.post("/v1/market/data-quality")
 def market_data_quality(input: ObservationQualityInput):
     try:
         return assess_observation(observed_date=input.observed_date, source=input.source)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+@app.get("/v1/rules/catalog")
+def rules_catalog():
+    return {"reviewed_on": "2026-11-28", "rules": RULE_CATALOG,
+            "disclaimer": "Règles de contrôle documentaire et de sécurité du produit ; aucune certification juridique."}
+
+@app.get("/v1/rules/sources")
+def rules_sources():
+    return {"reviewed_on": "2026-11-28", "sources": OFFICIAL_SOURCES,
+            "disclaimer": "Catalogue de points d'entrée institutionnels, non exhaustif ; vérifier chaque texte et ses modifications."}
+
+@app.post("/v1/rules/evaluate-observation")
+def rules_evaluate_observation(input: ObservationQualityInput):
+    return evaluate_observation(input.observed_date, input.source)
+
+@app.post("/v1/rules/review-legal-text")
+def rules_review_legal_text(input: LegalReviewInput):
+    return review_legal_text(**input.model_dump())
 
 @app.get("/health")
 def health():
