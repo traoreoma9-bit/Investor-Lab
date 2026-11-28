@@ -59,8 +59,8 @@ def validate_entry(entry: dict, today: date | None = None) -> dict:
             raise ValueError("La date de source ne peut pas être dans le futur.")
     if kind == "fact" and (not source_name or not source_url or not source_date):
         raise ValueError("Un fait exige un nom de source, une URL HTTPS et une date de source.")
-    if kind == "rule" and not jurisdiction:
-        raise ValueError("Une règle exige une juridiction explicitement renseignée.")
+    if kind == "rule" and (not jurisdiction or not source_name or not source_url or not source_date):
+        raise ValueError("Une règle exige une juridiction, une source officielle nommée, une URL HTTPS et une date.")
     completeness = 0
     completeness += 25 if source_name else 0
     completeness += 25 if source_url else 0
