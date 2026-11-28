@@ -183,7 +183,7 @@ $("#knowledgeForm").addEventListener("submit",e=>{
  if(item.source_url){try{const u=new URL(item.source_url);if(u.protocol!=="https:")throw Error()}catch{return alert("L'URL de source doit être valide et utiliser HTTPS.")}}
  if(item.source_date){const d=new Date(item.source_date+"T00:00:00");if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==item.source_date||item.source_date>new Date().toISOString().slice(0,10))return alert("La date de source est invalide ou future.")}
  if(item.kind==="fact"&&(!item.source_name||!item.source_url||!item.source_date))return alert("Un fait doit avoir un nom de source, une URL HTTPS et une date. Sans ces éléments, classe-le comme hypothèse ou observation.");
- if(item.kind==="rule"&&!item.jurisdiction)return alert("Une règle doit préciser sa juridiction.");
+ if(item.kind==="rule"&&(!item.jurisdiction||!item.source_name||!item.source_url||!item.source_date))return alert("Une règle doit préciser sa juridiction, sa source officielle, son URL HTTPS et sa date.");
  if(!Array.isArray(state.knowledge))state.knowledge=[];
  state.knowledge.unshift(item);state.knowledge=state.knowledge.slice(0,500);
  log("Connaissance ajoutée : "+item.title);save();renderKnowledge();renderKnowledgeRelations(item.id);e.target.reset();
