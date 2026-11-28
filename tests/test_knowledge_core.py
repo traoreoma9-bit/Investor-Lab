@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from backend.knowledge_core import validate_entry, search_entries, find_relations
+from backend.knowledge_core import validate_entry, search_entries, find_relations, build_knowledge_graph
 
 class KnowledgeCoreTests(unittest.TestCase):
     def base(self, **changes):
@@ -32,6 +32,21 @@ class KnowledgeCoreTests(unittest.TestCase):
         self.assertEqual(result["tags"], ["inflation", "macro"])
         self.assertEqual(result["metadata_completeness"], 100)
         self.assertIn("ne vérifie ni la véracité", result["quality_note"])
+
+
+    def test_graph_builds_cross_domain_edges_and_respects_limits(self):
+        entries = [
+            {"id":"a","domain":"finance","kind":"fact","title":"Taux","tags":["banque","taux"],"source_date":"2026-11-20"},
+            {"id":"b","domain":"economics","kind":"definition","title":"Monnaie","tags":["banque","taux"],"source_date":"2026-11-21"},
+            {"id":"c","domain":"law","kind":"rule","title":"Réglementation","tags":["droit"],"source_date":"2026-11-22"},
+        ]
+        graph = build_knowledge_graph(entries, limit_nodes=2, limit_edges=1)
+        self.assertEqual(graph["node_count"], 2)
+        self.assertEqual(graph["edge_count"], 1)
+        self.assertEqual(graph["edges"][0]["source"], "b")
+        self.assertEqual(graph["edges"][0]["target"], "a")
+        self.assertEqual(graph["truncated_nodes"], 1)
+        self.assertIn("ne prouvent ni causalité", graph["disclaimer"])
 
     def test_search_and_cross_domain_relations(self):
         entries = [
