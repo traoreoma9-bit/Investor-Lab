@@ -6,6 +6,7 @@ const files = [
   "app.js",
   "engines.js",
   "news.js",
+  "rank.js",
   "manifest.webmanifest",
   "service-worker.js",
   "utp/runtime.js",
