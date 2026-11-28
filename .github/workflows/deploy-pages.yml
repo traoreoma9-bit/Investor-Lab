@@ -16,6 +16,9 @@ on:
       - "scripts/prepare-web.mjs"
       - "package.json"
       - "CNAME"
+      - "data/**"
+      - "scripts/collect_news.py"
+      - ".github/workflows/market-intelligence.yml"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
