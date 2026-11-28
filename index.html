@@ -120,8 +120,15 @@
 <div id="knowledgeResults" aria-live="polite"><p class="muted">Aucune connaissance enregistrée pour le moment.</p></div>
 </div>
 <div class="card">
-<h3>Connexions thématiques</h3>
-<p class="muted">Sélectionne « Relations » sur une entrée pour retrouver les autres connaissances liées par domaine ou étiquettes communes.</p>
+<h3>Graphe de connaissances</h3>
+<p class="muted">Chaque cercle représente une entrée. Les liens indiquent des étiquettes communes ou un domaine identique. Ils ne prouvent aucune causalité.</p>
+<div class="graph-toolbar"><span id="knowledgeGraphSummary" class="muted">Ajoute des connaissances pour construire le graphe.</span><button type="button" id="knowledgeGraphRefresh" class="small">Actualiser</button></div>
+<div id="knowledgeGraph" class="knowledge-graph" role="img" aria-label="Graphe des relations thématiques entre les connaissances"><p class="muted">Le graphe apparaîtra ici lorsque des connaissances seront enregistrées.</p></div>
+<div id="knowledgeGraphDetail" class="muted" aria-live="polite">Sélectionne un cercle pour consulter son entrée.</div>
+</div>
+<div class="card">
+<h3>Connexions détaillées</h3>
+<p class="muted">Sélectionne « Relations » sur une entrée pour examiner les rapprochements thématiques proposés.</p>
 <div id="knowledgeRelations"><p class="muted">Aucune relation calculée.</p></div>
 </div>
 <div class="notice"><b>Limite importante :</b> l'indice de complétude évalue uniquement les métadonnées. Il ne confirme pas l'exactitude d'une information, l'identité d'un éditeur, l'actualité d'une loi ni son applicabilité. Les textes juridiques doivent être contrôlés dans leur version officielle à jour.</div>
