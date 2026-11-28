@@ -274,3 +274,17 @@ Market Simulation modélise un marché fictif à partir de courbes stylisées d'
 - Interface mobile « Marché simulé » et module UTP enregistré dans les runtimes Python et JavaScript.
 
 Le modèle suppose des chocs et élasticités constants et un ajustement partiel du prix. Il ignore les stocks, délais de production, coûts, concurrence stratégique, anticipations et interventions publiques. Les quantités sont abstraites : il ne représente ni la BRVM ni un carnet d'ordres. Aucun flux réel n'est connecté ; les résultats ne sont ni des prévisions, ni des prix cibles, ni des conseils financiers.
+
+
+## Version 1.8 — Advanced Engines et UTP Supervisor
+
+Le centre « Engines avancés » regroupe cinq moteurs :
+- **Company Intelligence** : ratios depuis les états financiers saisis (marge, ROE, dette/capitaux propres, dette/trésorerie), alertes de revue et provenance. Un lien HTTPS n'authentifie pas le document.
+- **Economic Engine** : indice de stress conventionnel à partir de la croissance, inflation, taux, chocs de change et d'énergie et expositions déclarées. Les poids ne sont pas calibrés statistiquement.
+- **Psychology Engine** : grille non clinique de réflexion sur sept biais cognitifs, confiance et nombre de preuves.
+- **Strategy Engine** : analyse SWOT qualitative, pistes de revue et étapes de suivi.
+- **UTP Supervisor** : diagnostic du runtime navigateur (modules, événements, journaux) et route API Python du processus.
+
+Routes : `POST /v1/company/intelligence`, `POST /v1/economics/scenario`, `POST /v1/psychology/review`, `POST /v1/strategy/review`, `GET /v1/utp/supervisor`.
+
+Tous les moteurs sont déterministes et fondés sur les entrées fournies. Aucun flux réel, service IA distant, diagnostic clinique, avis juridique ou conseil financier n'est ajouté. Le superviseur ne surveille que le processus local concerné.

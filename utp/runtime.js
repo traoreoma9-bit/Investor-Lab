@@ -64,6 +64,11 @@
   register("decision-core", { description: "Comparaison multi-critères, pondération transparente et contrôle des données manquantes" });
   register("simulation-core", { description: "Simulation d’entreprise déterministe, hypothèses explicites et limites documentées" });
   register("market-simulation", { description: "Modèle stylisé offre-demande, chocs et élasticités ; aucune cotation réelle" });
+  register("company-intelligence", { description: "Ratios issus des données saisies, source non authentifiée" });
+  register("economic-engine", { description: "Indice de stress macroéconomique déterministe fondé sur les hypothèses utilisateur" });
+  register("psychology-engine", { description: "Grille éducative de réflexion sur les biais, sans diagnostic clinique" });
+  register("strategy-engine", { description: "Analyse SWOT qualitative et pistes de revue stratégique" });
+  register("utp-supervisor", { description: "État du runtime navigateur, modules, événements et journaux locaux" });
   register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
   register("knowledge-core", { description: "Base locale, provenance des sources et relations thématiques" });
   register("knowledge-graph", { description: "Visualisation navigable des liens thématiques entre connaissances" });

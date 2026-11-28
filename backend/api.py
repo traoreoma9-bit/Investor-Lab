@@ -9,6 +9,7 @@ from .research_core import analyze_dossier
 from .decision_core import evaluate_scenarios
 from .simulation_core import simulate_business
 from .market_simulation import simulate_market
+from .advanced_engines import company_intelligence, economic_scenario, psychology_review, strategy_review
 from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
@@ -109,6 +110,39 @@ class MarketSimulationInput(BaseModel):
     supply_shock_pct: float = Field(ge=-90, le=300)
     adjustment_speed: float = Field(ge=0.01, le=1)
     periods: int = Field(default=6, ge=1, le=24)
+
+
+class CompanyIntelligenceInput(BaseModel):
+    company: str = Field(min_length=1, max_length=160)
+    financial_year: str = Field(min_length=1, max_length=20)
+    source_url: str = Field(default="", max_length=1000)
+    revenue: float = Field(ge=0, le=1e15)
+    net_income: float = Field(ge=-1e15, le=1e15)
+    equity: float = Field(ge=0, le=1e15)
+    debt: float = Field(ge=0, le=1e15)
+    cash: float = Field(ge=0, le=1e15)
+
+class EconomicScenarioInput(BaseModel):
+    growth_pct: float = Field(ge=-30, le=30)
+    inflation_pct: float = Field(ge=0, le=100)
+    interest_rate_pct: float = Field(ge=0, le=100)
+    currency_shock_pct: float = Field(ge=-80, le=300)
+    energy_shock_pct: float = Field(ge=-90, le=500)
+    fx_exposure_pct: float = Field(ge=0, le=100)
+    energy_exposure_pct: float = Field(ge=0, le=100)
+
+class PsychologyReviewInput(BaseModel):
+    decision: str = Field(min_length=1, max_length=1000)
+    confidence_pct: float = Field(ge=0, le=100)
+    evidence_count: int = Field(ge=0, le=100)
+    biases: list[str] = Field(default_factory=list, max_length=7)
+
+class StrategyReviewInput(BaseModel):
+    objective: str = Field(min_length=1, max_length=500)
+    strengths: list[str] = Field(default_factory=list, max_length=10)
+    weaknesses: list[str] = Field(default_factory=list, max_length=10)
+    opportunities: list[str] = Field(default_factory=list, max_length=10)
+    threats: list[str] = Field(default_factory=list, max_length=10)
 
 class ResearchDossierInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
@@ -263,3 +297,41 @@ def bond(input: BondInput):
                 "status": "simplified_estimate"}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/company/intelligence")
+def company_intelligence_endpoint(input: CompanyIntelligenceInput):
+    try:
+        return company_intelligence(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/economics/scenario")
+def economics_scenario_endpoint(input: EconomicScenarioInput):
+    try:
+        return economic_scenario(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/psychology/review")
+def psychology_review_endpoint(input: PsychologyReviewInput):
+    try:
+        return psychology_review(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/strategy/review")
+def strategy_review_endpoint(input: StrategyReviewInput):
+    try:
+        return strategy_review(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+@app.get("/v1/utp/supervisor")
+def utp_supervisor():
+    return {
+        "runtime": utp_runtime.health(),
+        "checks": {"api_process": "operational", "market_data": "not_connected",
+                   "trade_execution": False, "external_ai": "not_connected",
+                   "persistence": "process_memory_only"},
+        "scope": "Ce diagnostic décrit uniquement ce processus Python, pas un appareil distant."
+    }

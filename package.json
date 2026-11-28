@@ -1,6 +1,6 @@
 {
   "name": "investor-lab",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Application pédagogique mobile BRVM et UMOA",
   "scripts": {
