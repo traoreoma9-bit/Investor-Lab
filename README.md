@@ -250,3 +250,15 @@ Decision Core compare de 2 à 10 scénarios sur 1 à 12 critères pondérés. Ch
 - Module UTP `decision-core` enregistré dans les runtimes Python et JavaScript.
 
 Les scores dépendent entièrement des critères, poids et valeurs saisis. La normalisation est relative à l'ensemble des options comparées ; l'ajout ou le retrait d'une option peut changer les scores. Un score n'est ni une probabilité, ni une prévision, ni une recommandation. Ce moteur ne collecte aucune donnée externe et ne prend aucune décision à la place de l'utilisateur.
+
+
+## Version 1.6 — Simulation Core
+
+Simulation Core propose une projection pédagogique déterministe d'une activité sur 1 à 10 ans. Paramètres : chiffre d'affaires initial, marge opérationnelle, croissance annuelle, taux d'imposition, investissement en pourcentage du chiffre d'affaires, dette initiale et taux d'intérêt. Chaque année expose chiffre d'affaires, résultat opérationnel, intérêts, impôt, résultat net, investissement et un indicateur simplifié après investissement.
+
+- `backend/simulation_core.py` : calcul déterministe et validation des hypothèses.
+- `POST /v1/simulation/business` : API de simulation.
+- `tests/test_simulation_core.py` : tests de projection, pertes et paramètres invalides.
+- Module UTP `simulation-core` ajouté aux runtimes Python et JavaScript.
+
+Limites : croissance, marge, fiscalité et investissements sont supposés constants ; dette supposée constante ; pas de BFR, remboursement, inflation, amortissement, change, saisonnalité ni concurrence. L'indicateur après investissement n'est pas un flux de trésorerie normalisé. Aucune donnée externe n'est récupérée et aucun résultat ne constitue une prévision ou un conseil financier.
