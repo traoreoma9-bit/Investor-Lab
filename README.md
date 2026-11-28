@@ -144,3 +144,24 @@ Le service FastAPI expose maintenant :
 - `POST /v1/company/metrics`, `/v1/portfolio/summary`, `/v1/compound` et `/v1/bond/coupon` : calculs pédagogiques.
 
 Démarrage local : `pip install -r requirements.txt`, puis `uvicorn backend.api:app --host 127.0.0.1 --port 8000`. Pour un accès depuis Internet, il faudra déployer le service derrière HTTPS, ajouter authentification, limites de requêtes et journalisation adaptée. Ne pas exposer directement un serveur de développement ni y envoyer de données sensibles.
+
+
+## Version 1.0 — moteur de règles et veille juridique documentaire
+
+La page **Règles & droit** ajoute un premier référentiel de contrôle inspiré des structures réglementaires : autorité émettrice, juridiction, publication, entrée en vigueur, version, modifications et champ d'application.
+
+### Sources institutionnelles de départ
+- OHADA : catalogue des Actes uniformes et Traité relatif à l'harmonisation du droit des affaires.
+- AMF-UMOA : portail réglementaire du marché financier régional, Convention, annexe et textes complémentaires.
+- BCEAO : cadre institutionnel de l'UMOA.
+
+Ces liens sont des points d'entrée institutionnels, pas une bibliothèque juridique exhaustive ni une garantie que chaque texte est consolidé. Il faut consulter le document officiel précis, ses modifications et sa date d'effet. Le contrôle automatique ne rend aucun avis juridique et n'établit pas qu'une opération est conforme.
+
+### Moteur de règles
+- `backend/rules_engine.py` : catalogue de sources, règles de traçabilité, contrôle de date, revue de juridiction, version et champ d'application.
+- `POST /v1/rules/evaluate-observation` : contrôle documentaire d'une observation.
+- `GET /v1/rules/catalog` et `GET /v1/rules/sources` : consultation du référentiel.
+- `POST /v1/rules/review-legal-text` : grille de complétude d'une revue de texte.
+- `tests/test_rules_engine.py` : tests de dates, sources et limites d'interprétation.
+
+Les contrôles de l'interface fonctionnent localement dans le navigateur. Les routes Python sont disponibles uniquement lorsque l'API FastAPI est lancée et hébergée correctement. Aucune donnée de marché ou base de textes n'est synchronisée automatiquement dans cette version.
