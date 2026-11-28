@@ -193,7 +193,8 @@ $("#knowledgeSearchForm").addEventListener("submit",e=>{e.preventDefault();rende
 $("#knowledgeQuery").addEventListener("input",renderKnowledge);
 $("#knowledgeFilterDomain").addEventListener("change",renderKnowledge);
 $("#knowledgeFilterKind").addEventListener("change",renderKnowledge);
-\nnav();render();\nrenderKnowledge();
+nav();render();
+renderKnowledge();
 renderIntelligenceHistory();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
