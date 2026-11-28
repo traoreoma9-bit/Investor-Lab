@@ -63,6 +63,7 @@
   register("research-core", { description: "Dossiers documentés, provenance et éléments contradictoires" });
   register("decision-core", { description: "Comparaison multi-critères, pondération transparente et contrôle des données manquantes" });
   register("simulation-core", { description: "Simulation d’entreprise déterministe, hypothèses explicites et limites documentées" });
+  register("market-simulation", { description: "Modèle stylisé offre-demande, chocs et élasticités ; aucune cotation réelle" });
   register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
   register("knowledge-core", { description: "Base locale, provenance des sources et relations thématiques" });
   register("knowledge-graph", { description: "Visualisation navigable des liens thématiques entre connaissances" });
