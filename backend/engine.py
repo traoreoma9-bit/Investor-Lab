@@ -98,14 +98,27 @@ def portfolio_summary(positions: list[dict[str, Any]]) -> dict[str, Any]:
         value = sum(values)
         cost = sum(q * avg for q, avg in zip(qty, costs))
         concentration = max(values, default=0) / value * 100 if value > 0 else 0.0
+    values = [q * p for q, p in zip(qty, prices)]
+    weights = [v / value for v in values] if value > 0 else []
+    hhi = sum(w * w for w in weights) * 10000
+    effective_positions = 10000 / hhi if hhi > 0 else 0.0
+    top_three_weight = sum(sorted(weights, reverse=True)[:3]) * 100
+    concentration_band = ("very_high" if hhi >= 2500 else
+                          "high" if hhi >= 1800 else
+                          "moderate" if hhi >= 1000 else "lower")
     return {
         "position_count": n,
         "market_value": value,
         "cost_basis": cost,
         "unrealized_gain_loss": value - cost,
         "largest_position_pct": concentration,
+        "hhi_0_to_10000": hhi,
+        "effective_position_count": effective_positions,
+        "top_three_positions_pct": top_three_weight,
+        "concentration_band": concentration_band,
         "calculation_engine": "C-accelerated" if _LIB is not None else "Python",
         "data_status": "based_on_user_entered_prices",
+        "risk_note": "Concentration indicators are descriptive heuristics, not a complete risk measure.",
     }
 
 
