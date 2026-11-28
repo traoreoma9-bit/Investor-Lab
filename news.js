@@ -5,7 +5,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch{}
 const api=$("#newsApiBase"),feeds=$("#newsFeedUrls"),form=$("#newsFeedForm"),status=$("#newsFeedStatus"),results=$("#newsFeedResults"),button=$("#newsFeedRefresh");
 if(!form)return;
-api.value=saved.apiBase||"https://investor-lab-api.onrender.com";feeds.value=Array.isArray(saved.feedUrls)?saved.feedUrls.join("\n"):"https://www.bceao.int/rss.xml";
+api.value=saved.apiBase||"https://investor-lab-api.onrender.com";feeds.value=Array.isArray(saved.feedUrls)&&saved.feedUrls.length?saved.feedUrls.join("\n"):"https://www.bceao.int/rss.xml";
 form.addEventListener("submit",async e=>{
  e.preventDefault();const base=api.value.trim().replace(/\/+$/,""),urls=feeds.value.split("\n").map(x=>x.trim()).filter(Boolean);
  try{const parsed=new URL(base);if(parsed.protocol!=="https:")throw Error();}catch{status.textContent="Le serveur API doit avoir une adresse HTTPS valide.";return;}
