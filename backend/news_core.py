@@ -25,7 +25,7 @@ def _name(tag): return tag.rsplit("}",1)[-1].lower()
 def _text(parent,key):
     for child in parent:
         if _name(child.tag)==key:
-            value = child.attrib.get("href", "") if key=="link" else (child.text or "")
+            value = (child.attrib.get("href") or child.text or "") if key=="link" else (child.text or "")
             return value.strip()
     return ""
 
