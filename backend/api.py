@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from .engine import company_metrics, portfolio_summary, compound_future_value, bond_annual_coupon
 from .data_quality import assess_observation
 from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, review_legal_text
+from .intelligence_engine import DOMAINS, analyze_decision
 from utp.runtime import create_investor_lab_runtime
 
 utp_runtime = create_investor_lab_runtime()
@@ -51,6 +52,11 @@ class LegalReviewInput(BaseModel):
     current_version_checked: bool = False
     scope_defined: bool = False
 
+class IntelligenceInput(BaseModel):
+    topic: str = Field(min_length=1, max_length=500)
+    context: str = Field(default="", max_length=5000)
+    domains: list[str] = Field(min_length=1, max_length=12)
+
 @app.post("/v1/market/data-quality")
 def market_data_quality(input: ObservationQualityInput):
     try:
@@ -75,6 +81,18 @@ def rules_evaluate_observation(input: ObservationQualityInput):
 @app.post("/v1/rules/review-legal-text")
 def rules_review_legal_text(input: LegalReviewInput):
     return review_legal_text(**input.model_dump())
+
+@app.get("/v1/intelligence/domains")
+def intelligence_domains():
+    return {"domains": [{"id": key, "label": value["label"], "focus": value["focus"]}
+                        for key, value in DOMAINS.items()]}
+
+@app.post("/v1/intelligence/analyze")
+def intelligence_analyze(input: IntelligenceInput):
+    try:
+        return analyze_decision(input.topic, input.context, input.domains)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 @app.get("/health")
 def health():
