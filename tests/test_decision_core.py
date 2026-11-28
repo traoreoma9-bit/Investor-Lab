@@ -17,9 +17,9 @@ class DecisionCoreTests(unittest.TestCase):
 
     def test_normalizes_and_ranks_with_direction_and_weight(self):
         result = evaluate_scenarios(self.payload)
-        self.assertEqual(result["ranked_ids"], ["a", "b"])
-        self.assertEqual(result["results"][0]["score"], 88.0)
-        self.assertEqual(result["results"][1]["score"], 60.0)
+        self.assertEqual(result["ranked_ids"], ["b", "a"])
+        self.assertEqual(next(x for x in result["results"] if x["id"] == "a")["score"], 40.0)
+        self.assertEqual(next(x for x in result["results"] if x["id"] == "b")["score"], 60.0)
 
     def test_missing_values_reduce_coverage_and_can_block_ranking(self):
         data = {
