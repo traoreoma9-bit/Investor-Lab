@@ -85,7 +85,7 @@ Le fichier APK est produit dans `android/app/build/outputs/apk/debug/app-debug.a
 
 Ces outils sont des supports d'apprentissage. Les simulations ne sont pas des prévisions et les indicateurs reposent sur les valeurs saisies par l'utilisateur.
 
-## Architecture multi-langage (version 0.7)
+## Architecture multi-langage et intégration UTP (version 0.8)
 
 - JavaScript : interface web/PWA, portefeuille virtuel et interactions.
 - Python : moteur de calcul auditable dans backend/engine.py ; API HTTP facultative dans backend/api.py.
@@ -113,3 +113,15 @@ Routes : GET /health, POST /v1/company/metrics, POST /v1/portfolio/summary, POST
 ### Android
 
 Le code source natif conservé dans android-native/ est copié dans le projet Capacitor généré par GitHub Actions. Il ajoute un diagnostic non sensible de l'appareil et le partage Android d'une sauvegarde texte. Le workflow compile et teste séparément les couches Python, C, JavaScript et Android.
+
+
+### UTP — Universal Technology Platform
+
+Le dossier `utp/` fournit une première couche d'orchestration intégrée :
+- `utp/runtime.js` : registre des modules côté interface, bus d'événements, état de santé et journal local.
+- `utp/runtime.py` : registre Python, statuts de modules, bus d'événements, journal borné et diagnostic de santé.
+- `tests/test_utp.py` : tests du registre, des événements et de la gestion d'erreurs.
+
+Cette version constitue un noyau local d'orchestration, pas encore un réseau distribué autonome. Les modules Python/C et Android gardent leurs frontières : Python appelle la bibliothèque C compilée ; Android expose uniquement les fonctions natives explicitement déclarées. Le moteur distant, les agents IA, la synchronisation multi-appareils et les flux de marché restent à connecter et à sécuriser.
+
+La page **UTP Engine** affiche le registre et les événements du noyau JavaScript. Le script de préparation copie aussi le runtime UTP dans le paquet web utilisé par Capacitor.
