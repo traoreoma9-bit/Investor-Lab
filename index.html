@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><meta name="description" content="Laboratoire pédagogique BRVM et UMOA"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Investor Lab</title></head>
 <body>
 <header><small>BRVM · UMOA · SIMULATION</small><h1>Investor Lab</h1><div class="muted">Espace personnel d'analyse et d'apprentissage financier</div></header>
-<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="knowledge">Knowledge Core</button><button class="tab" data-page="research">Research Core</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
+<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="knowledge">Knowledge Core</button><button class="tab" data-page="research">Research Core</button><button class="tab" data-page="decision">Decision Core</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
 <main>
 <section id="dashboard"><div class="notice"><strong>Mode pédagogique uniquement.</strong> Les données de marché sont saisies manuellement et ne constituent pas des cours en temps réel. Aucun ordre financier réel n'est exécuté. Toute décision réelle doit être encadrée par un représentant légal et un intermédiaire agréé.</div><h2>Tableau de bord</h2><div class="grid"><div class="card"><span class="muted">Liquidités virtuelles</span><strong class="metric" id="cash">1 000 FCFA</strong></div><div class="card"><span class="muted">Valeur des positions</span><strong class="metric" id="portfolioValue">0 FCFA</strong></div><div class="card"><span class="muted">Coût d'acquisition estimé</span><strong class="metric" id="invested">0 FCFA</strong></div></div><div class="card"><h3>Premiers pas</h3><p class="muted">1. Ajoute des observations de marché avec leur source et leur date. 2. Simule des achats et ventes dans le portefeuille virtuel. 3. Utilise les calculateurs pour comprendre les mécanismes.</p></div></section>
 <section id="portfolio" hidden><h2>Portefeuille virtuel</h2><div class="notice">Capital de départ : 1 000 FCFA. Les opérations sont fictives et stockées sur cet appareil. Le prix utilisé est celui que tu saisis.</div><div class="card"><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Symbole</th><th>Qté</th><th>Prix moyen</th><th>Prix saisi</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div></div><div class="card"><h3>Simuler un achat</h3><form id="buyForm"><label>Symbole<input id="buySymbol" required maxlength="12" placeholder="Ex. ABC"></label><label>Quantité<input id="buyQty" required type="number" min="1" step="1"></label><label>Prix unitaire (FCFA)<input id="buyPrice" required type="number" min="1" step="1"></label><label>Frais estimés (FCFA)<input id="buyFee" type="number" min="0" step="1" value="0"></label><button class="primary">Simuler l'achat</button></form></div><div class="card"><h3>Historique des opérations</h3><ul id="txRows"></ul></div></section>
@@ -103,6 +103,41 @@
 <div id="researchWorkspace"><p class="muted">Crée ou sélectionne un dossier pour commencer.</p></div>
 </div>
 <div class="notice"><b>Comment lire les résultats :</b> « favorable », « contradictoire » et « contexte » décrivent le rôle attribué à une source par l'utilisateur. Un dossier mixte signale des éléments à examiner, pas une preuve qu'une proposition est vraie ou fausse. HTTPS et les métadonnées ne certifient ni l'éditeur ni le contenu.</div>
+</section>
+<section id="decision" hidden>
+<h2>Decision Core · Comparateur de scénarios</h2>
+<div class="notice"><strong>Comparer sans masquer les compromis.</strong> Définis des critères, leur importance et les valeurs de chaque scénario. Les scores sont des calculs relatifs aux options saisies, pas des prévisions ni des recommandations.</div>
+<div class="grid intelligence-grid">
+<div class="card"><span class="muted">Critères</span><strong class="metric" id="decisionCriteriaCount">0</strong></div>
+<div class="card"><span class="muted">Scénarios</span><strong class="metric" id="decisionAlternativesCount">0</strong></div>
+<div class="card"><span class="muted">Seuil de données</span><strong class="metric">60 %</strong><span class="muted">Sous ce seuil, un scénario n'est pas classé.</span></div>
+</div>
+<div class="card">
+<h3>1. Définir les critères</h3>
+<form id="decisionCriterionForm">
+<label>Nom du critère<input id="decisionCriterionLabel" maxlength="120" required placeholder="Ex. Coût initial"></label>
+<label>Importance (poids)<input id="decisionCriterionWeight" type="number" min="0.01" step="0.01" value="1" required></label>
+<label>Préférence<select id="decisionCriterionDirection"><option value="higher">Plus élevé = préférable</option><option value="lower">Plus faible = préférable</option></select></label>
+<button class="primary">Ajouter le critère</button>
+</form>
+<div id="decisionCriterionRows"><p class="muted">Aucun critère défini.</p></div>
+</div>
+<div class="card">
+<h3>2. Décrire les scénarios</h3>
+<form id="decisionAlternativeForm">
+<label>Nom du scénario<input id="decisionAlternativeLabel" maxlength="120" required placeholder="Ex. Option A"></label>
+<div id="decisionValueFields" style="grid-column:1/-1"><p class="muted">Ajoute d'abord des critères.</p></div>
+<button class="primary">Ajouter le scénario</button>
+</form>
+<div id="decisionAlternativeRows"><p class="muted">Aucun scénario enregistré.</p></div>
+</div>
+<div class="card">
+<h3>3. Comparer</h3>
+<p class="muted">Les valeurs d'un même critère doivent utiliser la même unité et la même échelle pour tous les scénarios. Laisse vide une donnée inconnue : elle réduira la couverture.</p>
+<button type="button" id="decisionEvaluateBtn" class="primary">Calculer la comparaison</button>
+<div id="decisionResult" class="rule-results" aria-live="polite">Ajoute au moins deux scénarios pour lancer la comparaison.</div>
+</div>
+<div class="notice"><b>Limites :</b> les poids expriment tes priorités. La normalisation min-max dépend des scénarios présents : ajouter ou retirer une option peut modifier les scores. Les facteurs non chiffrés, les incertitudes et les conséquences difficiles à mesurer doivent être examinés séparément.</div>
 </section>
 <section id="knowledge" hidden>
 <h2>Knowledge Core · Base de connaissances</h2>
