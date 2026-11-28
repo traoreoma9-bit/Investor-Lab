@@ -67,12 +67,15 @@ jobs:
       - name: Validate JavaScript and configuration
         run: |
           node --check app.js
+          node --check engines.js
+          node --check news.js
           node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
 
       - name: Prepare web application
         run: npm run build:web
+          test -f www/engines.js && test -f www/news.js
 
       - name: Generate Android project
         run: npx cap add android

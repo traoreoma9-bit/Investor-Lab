@@ -65,6 +65,7 @@
   register("simulation-core", { description: "Simulation d’entreprise déterministe, hypothèses explicites et limites documentées" });
   register("market-simulation", { description: "Modèle stylisé offre-demande, chocs et élasticités ; aucune cotation réelle" });
   register("company-intelligence", { description: "Ratios issus des données saisies, source non authentifiée" });
+  register("news-feed-engine", { description: "Lecture à la demande des titres RSS/Atom institutionnels via backend autorisé" });
   register("economic-engine", { description: "Indice de stress macroéconomique déterministe fondé sur les hypothèses utilisateur" });
   register("psychology-engine", { description: "Grille éducative de réflexion sur les biais, sans diagnostic clinique" });
   register("strategy-engine", { description: "Analyse SWOT qualitative et pistes de revue stratégique" });

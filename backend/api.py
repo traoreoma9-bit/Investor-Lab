@@ -1,5 +1,7 @@
 """Optional HTTP adapter. Run with: uvicorn backend.api:app --host 127.0.0.1 --port 8000"""
+import os
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .engine import company_metrics, portfolio_summary, compound_future_value, bond_annual_coupon
 from .data_quality import assess_observation
@@ -10,6 +12,7 @@ from .decision_core import evaluate_scenarios
 from .simulation_core import simulate_business
 from .market_simulation import simulate_market
 from .advanced_engines import company_intelligence, economic_scenario, psychology_review, strategy_review
+from .news_core import refresh_news_feeds, ALLOWED_FEED_DOMAINS
 from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
@@ -17,6 +20,11 @@ utp_runtime = create_investor_lab_runtime()
 
 app = FastAPI(title="Investor Lab Engine", version="0.1.0",
               description="Educational calculations only; no live prices or trade execution.")
+_default_origins = "https://traoreoma9-bit.github.io,https://localhost,capacitor://localhost,http://localhost"
+_allowed_origins = [x.strip() for x in os.getenv("INVESTOR_LAB_CORS_ORIGINS", _default_origins).split(",") if x.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_allowed_origins,
+                   allow_credentials=False, allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"])
 
 class CompanyInput(BaseModel):
     price: float = Field(ge=0)
@@ -143,6 +151,9 @@ class StrategyReviewInput(BaseModel):
     weaknesses: list[str] = Field(default_factory=list, max_length=10)
     opportunities: list[str] = Field(default_factory=list, max_length=10)
     threats: list[str] = Field(default_factory=list, max_length=10)
+
+class NewsFeedRefreshInput(BaseModel):
+    feed_urls: list[str] = Field(min_length=1, max_length=10)
 
 class ResearchDossierInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
@@ -335,3 +346,21 @@ def utp_supervisor():
                    "persistence": "process_memory_only"},
         "scope": "Ce diagnostic décrit uniquement ce processus Python, pas un appareil distant."
     }
+
+@app.get("/v1/news/sources")
+def news_sources():
+    return {
+        "allowed_feed_domains": sorted(ALLOWED_FEED_DOMAINS),
+        "official_source_pages": [
+            {"name": "BCEAO", "url": "https://www.bceao.int/fr"},
+            {"name": "BRVM - Actualités", "url": "https://www.brvm.org/fr/mediacentre/actualites"},
+            {"name": "UMOA-Titres", "url": "https://www.umoatitres.org/"},
+            {"name": "AMF-UMOA", "url": "https://www.amf-umoa.org/"},
+            {"name": "Banque africaine de développement - répertoire RSS", "url": "https://www.afdb.org/en/rss-feeds"}
+        ],
+        "policy": "Flux HTTPS institutionnels autorisés ; titres, dates et liens uniquement."
+    }
+
+@app.post("/v1/news/feeds/refresh")
+def news_feeds_refresh(input: NewsFeedRefreshInput):
+    return refresh_news_feeds(input.feed_urls)

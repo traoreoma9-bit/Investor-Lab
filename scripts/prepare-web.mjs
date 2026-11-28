@@ -4,6 +4,8 @@ const files = [
   "index.html",
   "styles.css",
   "app.js",
+  "engines.js",
+  "news.js",
   "manifest.webmanifest",
   "service-worker.js",
   "utp/runtime.js",
