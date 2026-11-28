@@ -2,6 +2,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from .engine import company_metrics, portfolio_summary, compound_future_value, bond_annual_coupon
+from .data_quality import assess_observation
 from utp.runtime import create_investor_lab_runtime
 
 utp_runtime = create_investor_lab_runtime()
@@ -36,6 +37,17 @@ class BondInput(BaseModel):
     nominal: float = Field(ge=0)
     annual_coupon_rate_pct: float = Field(ge=0)
     quantity: int = Field(ge=0)
+
+class ObservationQualityInput(BaseModel):
+    observed_date: str
+    source: str = ""
+
+@app.post("/v1/market/data-quality")
+def market_data_quality(input: ObservationQualityInput):
+    try:
+        return assess_observation(observed_date=input.observed_date, source=input.source)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 @app.get("/health")
 def health():
