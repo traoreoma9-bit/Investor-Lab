@@ -96,6 +96,8 @@ def create_investor_lab_runtime() -> UTPRuntime:
         ("portfolio", "Virtual portfolio"),
         ("research", "Fundamental analysis and research"),
         ("market-watch", "Sourced observations and news"),
+        ("data-quality", "Transparent recency and source-reference checks"),
+        ("risk-engine", "Portfolio concentration and scenario diagnostics"),
         ("python-engine", "Auditable financial calculations"),
         ("c-finance-core", "Optional optimized numerical routines"),
         ("android-bridge", "Capacitor native Android adapter"),
