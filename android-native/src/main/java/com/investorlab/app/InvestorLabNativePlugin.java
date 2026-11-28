@@ -23,7 +23,7 @@ public class InvestorLabNativePlugin extends Plugin {
 
     @PluginMethod
     public void shareText(PluginCall call) {
-        String text = call.getString("text", "");
+        String text = call.getString("text");
         if (text == null || text.isEmpty() || text.length() > 200000) {
             call.reject("Le contenu est vide ou trop volumineux.");
             return;
