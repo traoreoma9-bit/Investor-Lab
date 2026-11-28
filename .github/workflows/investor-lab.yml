@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -44,7 +45,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Snapshot inchangé : aucun commit nécessaire."
           else
-            git commit -m "chore: refresh scheduled institutional news"
+            git commit -m "chore: refresh scheduled institutional news [skip ci]"
             git push origin HEAD:main
           fi
 
