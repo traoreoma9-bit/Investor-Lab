@@ -40,5 +40,28 @@ class UTPRuntimeTests(unittest.TestCase):
             runtime.register("same")
 
 
+class DataQualityTests(unittest.TestCase):
+    def test_recent_https_source_scores_higher_than_old_missing_source(self):
+        from datetime import date
+        from backend.data_quality import assess_observation
+        today = date(2026, 11, 28)
+        recent = assess_observation(observed_date="2026-11-27", source="https://example.org/report", today=today)
+        old = assess_observation(observed_date="2025-01-01", source="", today=today)
+        self.assertGreater(recent["score"], old["score"])
+        self.assertEqual(recent["label"], "recent_sourced_reference")
+
+    def test_future_date_is_flagged(self):
+        from datetime import date
+        from backend.data_quality import assess_observation
+        result = assess_observation(observed_date="2026-12-01", source="source", today=date(2026, 11, 28))
+        self.assertEqual(result["score"], 0)
+        self.assertEqual(result["label"], "date_future")
+
+    def test_invalid_date_rejected(self):
+        from backend.data_quality import assess_observation
+        with self.assertRaises(ValueError):
+            assess_observation(observed_date="not-a-date", source="source")
+
+
 if __name__ == "__main__":
     unittest.main()
