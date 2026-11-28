@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><meta name="description" content="Laboratoire pédagogique BRVM et UMOA"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Investor Lab</title></head>
 <body>
 <header><small>BRVM · UMOA · SIMULATION</small><h1>Investor Lab</h1><div class="muted">Espace personnel d'analyse et d'apprentissage financier</div></header>
-<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="knowledge">Knowledge Core</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
+<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="knowledge">Knowledge Core</button><button class="tab" data-page="research">Research Core</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
 <main>
 <section id="dashboard"><div class="notice"><strong>Mode pédagogique uniquement.</strong> Les données de marché sont saisies manuellement et ne constituent pas des cours en temps réel. Aucun ordre financier réel n'est exécuté. Toute décision réelle doit être encadrée par un représentant légal et un intermédiaire agréé.</div><h2>Tableau de bord</h2><div class="grid"><div class="card"><span class="muted">Liquidités virtuelles</span><strong class="metric" id="cash">1 000 FCFA</strong></div><div class="card"><span class="muted">Valeur des positions</span><strong class="metric" id="portfolioValue">0 FCFA</strong></div><div class="card"><span class="muted">Coût d'acquisition estimé</span><strong class="metric" id="invested">0 FCFA</strong></div></div><div class="card"><h3>Premiers pas</h3><p class="muted">1. Ajoute des observations de marché avec leur source et leur date. 2. Simule des achats et ventes dans le portefeuille virtuel. 3. Utilise les calculateurs pour comprendre les mécanismes.</p></div></section>
 <section id="portfolio" hidden><h2>Portefeuille virtuel</h2><div class="notice">Capital de départ : 1 000 FCFA. Les opérations sont fictives et stockées sur cet appareil. Le prix utilisé est celui que tu saisis.</div><div class="card"><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Symbole</th><th>Qté</th><th>Prix moyen</th><th>Prix saisi</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div></div><div class="card"><h3>Simuler un achat</h3><form id="buyForm"><label>Symbole<input id="buySymbol" required maxlength="12" placeholder="Ex. ABC"></label><label>Quantité<input id="buyQty" required type="number" min="1" step="1"></label><label>Prix unitaire (FCFA)<input id="buyPrice" required type="number" min="1" step="1"></label><label>Frais estimés (FCFA)<input id="buyFee" type="number" min="0" step="1" value="0"></label><button class="primary">Simuler l'achat</button></form></div><div class="card"><h3>Historique des opérations</h3><ul id="txRows"></ul></div></section>
@@ -76,6 +76,34 @@
 
 
 
+<section id="research" hidden>
+<h2>Research Core · Dossiers de recherche</h2>
+<div class="notice"><strong>Transformer une question en dossier vérifiable.</strong> Organise une question, une hypothèse et des sources qui soutiennent, contredisent ou contextualisent une proposition. Les positions des sources sont déclarées manuellement : l'application ne vérifie pas leur contenu ni leur fiabilité.</div>
+<div class="grid intelligence-grid">
+<div class="card"><span class="muted">Dossiers</span><strong class="metric" id="researchCount">0</strong></div>
+<div class="card"><span class="muted">Sources consignées</span><strong class="metric" id="researchSourceCount">0</strong></div>
+<div class="card"><span class="muted">Principe</span><strong class="metric">Contradiction incluse</strong><span class="muted">Chercher aussi les éléments qui pourraient invalider une hypothèse.</span></div>
+</div>
+<div class="card">
+<h3>Créer un dossier</h3>
+<form id="researchDossierForm">
+<label>Titre du dossier<input id="researchTitle" maxlength="180" required placeholder="Ex. Adoption des paiements numériques"></label>
+<label>Domaine<select id="researchDomain" required><option value="finance">Finance</option><option value="psychology">Psychologie</option><option value="commerce">Commerce</option><option value="technology">Technologie</option><option value="economics">Économie</option><option value="law">Droit</option><option value="geopolitics">Géopolitique</option><option value="environment">Environnement</option><option value="science">Sciences</option><option value="security">Cybersécurité</option><option value="operations">Opérations</option><option value="agriculture">Agriculture</option><option value="education">Éducation</option><option value="energy">Énergie</option><option value="infrastructure">Infrastructures</option></select></label>
+<label style="grid-column:1/-1">Question de recherche<textarea id="researchQuestion" maxlength="1000" required placeholder="Quelle question précise veux-tu examiner ?"></textarea></label>
+<label style="grid-column:1/-1">Hypothèse initiale (facultatif)<textarea id="researchHypothesis" maxlength="2000" placeholder="Une proposition provisoire à tester, pas une conclusion."></textarea></label>
+<button class="primary">Créer le dossier</button>
+</form>
+</div>
+<div class="card">
+<h3>Mes dossiers</h3>
+<div id="researchDossierList"><p class="muted">Aucun dossier pour le moment.</p></div>
+</div>
+<div class="card">
+<h3>Dossier sélectionné</h3>
+<div id="researchWorkspace"><p class="muted">Crée ou sélectionne un dossier pour commencer.</p></div>
+</div>
+<div class="notice"><b>Comment lire les résultats :</b> « favorable », « contradictoire » et « contexte » décrivent le rôle attribué à une source par l'utilisateur. Un dossier mixte signale des éléments à examiner, pas une preuve qu'une proposition est vraie ou fausse. HTTPS et les métadonnées ne certifient ni l'éditeur ni le contenu.</div>
+</section>
 <section id="knowledge" hidden>
 <h2>Knowledge Core · Base de connaissances</h2>
 <div class="notice"><strong>Un référentiel structuré et traçable.</strong> Enregistre des faits sourcés, hypothèses, questions, définitions, observations et règles. Les entrées restent sur cet appareil. Les rapprochements sont thématiques : ils ne démontrent ni causalité ni vérité.</div>
