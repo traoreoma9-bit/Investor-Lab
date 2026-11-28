@@ -358,6 +358,14 @@ def news_sources():
             {"name": "AMF-UMOA", "url": "https://www.amf-umoa.org/"},
             {"name": "Banque africaine de développement - répertoire RSS", "url": "https://www.afdb.org/en/rss-feeds"}
         ],
+        "recommended_feeds": [
+            {
+                "name": "BCEAO — flux RSS institutionnel",
+                "feed_url": "https://www.bceao.int/rss.xml",
+                "source_page": "https://www.bceao.int/fr",
+                "verification": "Flux XML consulté ; disponibilité à recontrôler à chaque actualisation."
+            }
+        ],
         "policy": "Flux HTTPS institutionnels autorisés ; titres, dates et liens uniquement."
     }
 
