@@ -97,6 +97,7 @@ def create_investor_lab_runtime() -> UTPRuntime:
         ("research", "Fundamental analysis and research"),
         ("multidisciplinary-intelligence", "Cross-domain decision frameworks: finance, psychology, commerce, technology and sciences"),
         ("knowledge-core", "Local knowledge records with provenance, metadata checks and thematic links"),
+        ("knowledge-graph", "Bounded graph of thematic associations across knowledge records"),
         ("market-watch", "Sourced observations and news"),
         ("data-quality", "Transparent recency and source-reference checks"),
         ("risk-engine", "HHI, top-three concentration and scenario diagnostics"),
