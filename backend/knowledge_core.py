@@ -111,3 +111,46 @@ def find_relations(entries: list[dict], entry_id: str, limit: int = 8) -> list[d
     return [{"entry": item, "shared_tags": sorted(current_tags.intersection(item.get("tags", []))),
              "same_domain": item.get("domain") == current.get("domain"), "link_score": score}
             for score, item in ranked[:max(0, min(limit, 20))]]
+
+
+def build_knowledge_graph(entries: list[dict], limit_nodes: int = 40, limit_edges: int = 80) -> dict:
+    """Build a bounded thematic graph; edges are associations, never causal claims."""
+    limit_nodes = max(0, min(int(limit_nodes), 100))
+    limit_edges = max(0, min(int(limit_edges), 300))
+    candidates = [item for item in entries if isinstance(item, dict) and item.get("id")]
+    candidates.sort(key=lambda x: (x.get("source_date", ""), x.get("created_at", "")), reverse=True)
+    selected = candidates[:limit_nodes]
+    nodes = [{
+        "id": str(item["id"]),
+        "title": str(item.get("title", ""))[:180],
+        "domain": str(item.get("domain", "")),
+        "kind": str(item.get("kind", "")),
+        "tags": sorted(set(item.get("tags", []))),
+    } for item in selected]
+    edges = []
+    for index, left in enumerate(selected):
+        left_tags = set(left.get("tags", []))
+        for right in selected[index + 1:]:
+            shared = sorted(left_tags.intersection(right.get("tags", [])))
+            same_domain = left.get("domain") == right.get("domain")
+            if not shared and not same_domain:
+                continue
+            edges.append({
+                "source": str(left["id"]),
+                "target": str(right["id"]),
+                "shared_tags": shared,
+                "same_domain": same_domain,
+                "weight": len(shared) * 2 + (1 if same_domain else 0),
+            })
+    edges.sort(key=lambda edge: (edge["weight"], len(edge["shared_tags"])), reverse=True)
+    kept_edges = edges[:limit_edges]
+    return {
+        "nodes": nodes,
+        "edges": kept_edges,
+        "node_count": len(nodes),
+        "edge_count": len(kept_edges),
+        "truncated_nodes": max(0, len(candidates) - len(nodes)),
+        "truncated_edges": max(0, len(edges) - len(kept_edges)),
+        "method": "shared_tags_and_same_domain",
+        "disclaimer": "Les liens représentent des rapprochements thématiques. Ils ne prouvent ni causalité, ni dépendance, ni exactitude.",
+    }
