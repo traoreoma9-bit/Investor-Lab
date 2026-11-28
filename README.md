@@ -10,6 +10,8 @@ Application pédagogique mobile de suivi et de simulation financière, pensée p
 - Fiches fondamentales d'entreprises : chiffre d'affaires, résultat net, capitaux propres, dette, nombre d'actions, dividende et exercice.
 - Ratios indicatifs calculés : marge nette, ROE, dette/capitaux propres, bénéfice par action, PER et rendement du dividende.
 - Comparaison de deux fiches d'entreprise.
+- Veille économique et financière : publications BCEAO, actualités BRVM, actualités d'entreprises et facteurs macroéconomiques.
+- Carnet personnel de veille avec catégorie, date, source, titre et résumé.
 - Calculateur de capitalisation et estimateur simplifié de coupon obligataire.
 - Journal et sauvegarde locale JSON.
 - Base PWA : manifeste et service worker.
