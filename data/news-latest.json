@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-11-28T00:00:00+00:00",
+  "retrieved_at": null,
+  "last_attempt_at": null,
+  "feeds_checked": 1,
+  "feeds_ok": 0,
+  "feeds": [],
+  "items": [],
+  "errors": [],
+  "source_note": "Flux RSS institutionnel BCEAO ; titres, dates et liens uniquement.",
+  "content_policy": "Les articles complets ne sont pas téléchargés ni interprétés.",
+  "market_data_status": "not_connected",
+  "limitations": [
+    "En attente de la première exécution planifiée.",
+    "Aucune cotation BRVM n'est connectée."
+  ]
+}
