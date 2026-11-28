@@ -108,7 +108,7 @@ pip install -r requirements.txt
 uvicorn backend.api:app --host 127.0.0.1 --port 8000
 ```
 
-Routes : GET /health, POST /v1/company/metrics, POST /v1/portfolio/summary, POST /v1/compound et POST /v1/bond/coupon. L'API ne récupère aucun cours en direct et n'exécute aucun ordre. Avant tout hébergement public, ajouter authentification, limitation de débit, HTTPS et politique CORS restrictive. Aucun secret ne doit être intégré au JavaScript distribué.
+Routes : GET /health, GET /v1/utp/health, POST /v1/utp/modules/{module_name}/status, POST /v1/market/data-quality, POST /v1/company/metrics, POST /v1/portfolio/summary, POST /v1/compound et POST /v1/bond/coupon. Le résumé de portefeuille inclut les indicateurs HHI, nombre effectif et poids des trois premières positions. L'API ne récupère aucun cours en direct et n'exécute aucun ordre. Avant tout hébergement public, ajouter authentification, limitation de débit, HTTPS et politique CORS restrictive. Aucun secret ne doit être intégré au JavaScript distribué.
 
 ### Android
 
