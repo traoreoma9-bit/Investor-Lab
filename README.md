@@ -127,6 +127,10 @@ Cette version constitue un noyau local d'orchestration, pas encore un réseau di
 La page **UTP Engine** affiche le registre et les événements du noyau JavaScript. Le script de préparation copie aussi le runtime UTP dans le paquet web utilisé par Capacitor.
 
 
+### Qualité des données et API UTP
+
+Le moteur `backend/data_quality.py` attribue un score heuristique aux observations saisies selon la récence de la date et la présence d'une référence de source. Un lien HTTPS augmente le niveau de référence, mais le score ne certifie jamais l'authenticité du site ni l'exactitude du cours. Les observations futures sont signalées. Route : `POST /v1/market/data-quality`.
+
 ### API UTP et moteur financier Python
 
 Le service FastAPI expose maintenant :
