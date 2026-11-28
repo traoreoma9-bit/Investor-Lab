@@ -1,13 +1,13 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[],research:[],activeResearchId:null};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[],research:[],activeResearchId:null,decisionCriteria:[],decisionAlternatives:[],decisionResult:null};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n)||0)+" FCFA";
 const num=v=>Number(String(v).replace(",","."));
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory();if(typeof renderResearch==="function")renderResearch()};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory();if(typeof renderResearch==="function")renderResearch();if(typeof renderDecision==="function")renderDecision()};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.page)}))}
 function observationQuality(item){
@@ -259,6 +259,64 @@ $("#researchDossierForm")?.addEventListener("submit",e=>{
  if(state.research.length>=100)return alert("Limite de 100 dossiers de recherche locaux.");
  state.research.unshift(dossier);state.activeResearchId=dossier.id;log("Dossier de recherche créé : "+dossier.title);save();e.target.reset();
 });
+
+function renderDecision(){
+ const criteria=Array.isArray(state.decisionCriteria)?state.decisionCriteria:[];
+ const alternatives=Array.isArray(state.decisionAlternatives)?state.decisionAlternatives:[];
+ const countC=$("#decisionCriteriaCount"),countA=$("#decisionAlternativesCount");
+ if(countC)countC.textContent=String(criteria.length);
+ if(countA)countA.textContent=String(alternatives.length);
+ const criterionRows=$("#decisionCriterionRows"),valueFields=$("#decisionValueFields"),alternativeRows=$("#decisionAlternativeRows");
+ if(!criterionRows||!valueFields||!alternativeRows)return;
+ criterionRows.innerHTML=criteria.length?criteria.map(c=>'<article class="knowledge-entry"><b>'+safe(c.label)+'</b> · poids '+c.weight+' · '+(c.direction==="higher"?"plus élevé préféré":"plus faible préféré")+' <button type="button" class="small danger" data-decision-criterion-delete="'+safe(c.id)+'">Retirer</button></article>').join(""):'<p class="muted">Aucun critère défini.</p>';
+ valueFields.innerHTML=criteria.length?criteria.map(c=>'<label>'+safe(c.label)+'<input type="number" step="any" id="decision-value-'+safe(c.id)+'" placeholder="Valeur numérique"></label>').join(""):'<p class="muted">Ajoute d’abord des critères.</p>';
+ alternativeRows.innerHTML=alternatives.length?alternatives.map(x=>'<article class="knowledge-entry"><b>'+safe(x.label)+'</b><p class="muted">'+criteria.map(c=>safe(c.label)+': '+(x.values[c.id]===null||x.values[c.id]===undefined?"non renseigné":safe(x.values[c.id]))).join(" · ")+'</p><button type="button" class="small danger" data-decision-alternative-delete="'+safe(x.id)+'">Retirer</button></article>').join(""):'<p class="muted">Aucun scénario enregistré.</p>';
+ criterionRows.querySelectorAll("[data-decision-criterion-delete]").forEach(b=>b.addEventListener("click",()=>{const id=b.dataset.decisionCriterionDelete;state.decisionCriteria=criteria.filter(c=>c.id!==id);state.decisionAlternatives=alternatives.map(x=>({...x,values:Object.fromEntries(Object.entries(x.values||{}).filter(([k])=>k!==id))}));state.decisionResult=null;save()}));
+ alternativeRows.querySelectorAll("[data-decision-alternative-delete]").forEach(b=>b.addEventListener("click",()=>{state.decisionAlternatives=alternatives.filter(x=>x.id!==b.dataset.decisionAlternativeDelete);state.decisionResult=null;save()}));
+ const target=$("#decisionResult");
+ if(target&&state.decisionResult){
+  const result=state.decisionResult;
+  target.innerHTML='<p><b>Résultat calculé localement</b></p>'+result.map((r,i)=>'<article class="rule-result '+(r.status==="scorable"?"pass":"review")+'"><b>'+(r.rank?"#"+r.rank+" · ":"")+safe(r.label)+'</b><p>Score : '+(r.score===null?"Non classé":r.score.toFixed(2)+"/100")+' · Couverture : '+Math.round(r.coverage*100)+' %</p>'+(r.missing.length?'<p class="muted">Données manquantes : '+r.missing.map(safe).join(", ")+'</p>':"")+'</article>').join("")+'<p class="muted">Score relatif, dépendant des critères, des poids et des options fournies. Ce n’est ni une probabilité ni une recommandation.</p>';
+ }
+}
+$("#decisionCriterionForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const label=$("#decisionCriterionLabel").value.trim(),weight=num($("#decisionCriterionWeight").value),direction=$("#decisionCriterionDirection").value;
+ if(!label||!Number.isFinite(weight)||weight<=0)return alert("Saisis un nom et un poids strictement positif.");
+ if(state.decisionCriteria.length>=12)return alert("Limite de 12 critères.");
+ state.decisionCriteria.push({id:"dc-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),label,weight,direction});
+ state.decisionResult=null;log("Critère Decision Core ajouté : "+label);save();e.target.reset();$("#decisionCriterionWeight").value="1";
+});
+$("#decisionAlternativeForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const label=$("#decisionAlternativeLabel").value.trim();
+ if(!label)return alert("Donne un nom au scénario.");
+ if(!state.decisionCriteria.length)return alert("Ajoute au moins un critère.");
+ if(state.decisionAlternatives.length>=10)return alert("Limite de 10 scénarios.");
+ const values={};
+ for(const c of state.decisionCriteria){const raw=$("#decision-value-"+c.id)?.value.trim()??"";if(raw===""){values[c.id]=null;continue}const value=num(raw);if(!Number.isFinite(value))return alert("Une valeur de critère est invalide.");values[c.id]=value}
+ state.decisionAlternatives.push({id:"da-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),label,values});
+ state.decisionResult=null;log("Scénario ajouté : "+label);save();e.target.reset();
+});
+$("#decisionEvaluateBtn")?.addEventListener("click",()=>{
+ const criteria=state.decisionCriteria,alternatives=state.decisionAlternatives;
+ if(!criteria.length||alternatives.length<2)return alert("Il faut au moins un critère et deux scénarios.");
+ const total=criteria.reduce((sum,c)=>sum+c.weight,0);
+ const ranges={};
+ for(const c of criteria){const vals=alternatives.map(a=>a.values[c.id]).filter(v=>Number.isFinite(v));ranges[c.id]=vals.length?{min:Math.min(...vals),max:Math.max(...vals)}:null}
+ const results=alternatives.map(a=>{
+  let weighted=0,observed=0;const missing=[];
+  for(const c of criteria){const v=a.values[c.id],range=ranges[c.id];if(!Number.isFinite(v)||!range){missing.push(c.label);continue}
+   let score=range.max===range.min?100:(v-range.min)/(range.max-range.min)*100;if(c.direction==="lower")score=100-score;
+   weighted+=score*c.weight/total;observed+=c.weight;
+  }
+  const coverage=observed/total,eligible=coverage>=.6;
+  return {id:a.id,label:a.label,score:eligible&&coverage>0?weighted/coverage:null,coverage,missing,status:eligible?"scorable":"insufficient_data",rank:null};
+ });
+ const ranked=results.filter(r=>r.score!==null).sort((a,b)=>b.score-a.score||a.label.localeCompare(b.label));
+ ranked.forEach((r,i)=>r.rank=i+1);state.decisionResult=results;log("Comparaison Decision Core calculée");save();
+});
+
 $("#knowledgeGraphRefresh")?.addEventListener("click",renderKnowledgeGraph);
 $("#knowledgeSearchForm").addEventListener("submit",e=>{e.preventDefault();renderKnowledge()});
 $("#knowledgeQuery").addEventListener("input",renderKnowledge);
@@ -268,6 +326,7 @@ nav();render();
 renderKnowledge();
 renderIntelligenceHistory();
 renderResearch();
+renderDecision();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
 $("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
