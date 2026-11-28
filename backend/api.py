@@ -5,6 +5,7 @@ from .engine import company_metrics, portfolio_summary, compound_future_value, b
 from .data_quality import assess_observation
 from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, review_legal_text
 from .intelligence_engine import DOMAINS, analyze_decision
+from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations
 from utp.runtime import create_investor_lab_runtime
 
 utp_runtime = create_investor_lab_runtime()
@@ -52,6 +53,28 @@ class LegalReviewInput(BaseModel):
     current_version_checked: bool = False
     scope_defined: bool = False
 
+class KnowledgeEntryInput(BaseModel):
+    kind: str = Field(min_length=1, max_length=24)
+    domain: str = Field(min_length=1, max_length=32)
+    title: str = Field(min_length=1, max_length=180)
+    content: str = Field(min_length=1, max_length=6000)
+    source_name: str = Field(default="", max_length=180)
+    source_url: str = Field(default="", max_length=1000)
+    source_date: str = Field(default="", max_length=10)
+    jurisdiction: str = Field(default="", max_length=120)
+    tags: list[str] = Field(default_factory=list, max_length=20)
+
+class KnowledgeSearchInput(BaseModel):
+    entries: list[dict] = Field(max_length=500)
+    query: str = Field(default="", max_length=200)
+    domain: str = Field(default="", max_length=32)
+    kind: str = Field(default="", max_length=24)
+
+class KnowledgeRelationsInput(BaseModel):
+    entries: list[dict] = Field(max_length=500)
+    entry_id: str = Field(min_length=1, max_length=100)
+    limit: int = Field(default=8, ge=0, le=20)
+
 class IntelligenceInput(BaseModel):
     topic: str = Field(min_length=1, max_length=500)
     context: str = Field(default="", max_length=5000)
@@ -93,6 +116,31 @@ def intelligence_analyze(input: IntelligenceInput):
         return analyze_decision(input.topic, input.context, input.domains)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+@app.get("/v1/knowledge/catalog")
+def knowledge_catalog():
+    return {"kinds": sorted(KNOWLEDGE_KINDS), "domains": sorted(KNOWLEDGE_DOMAINS),
+            "principles": ["provenance", "date", "jurisdiction", "distinguish fact from hypothesis"],
+            "disclaimer": "Catalogue et contrôles de métadonnées ; aucune vérification automatique de vérité ou de validité juridique."}
+
+@app.post("/v1/knowledge/validate")
+def knowledge_validate(input: KnowledgeEntryInput):
+    try:
+        return validate_entry(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/knowledge/search")
+def knowledge_search(input: KnowledgeSearchInput):
+    return {"results": search_entries(input.entries, input.query, input.domain, input.kind),
+            "count": len(search_entries(input.entries, input.query, input.domain, input.kind)),
+            "storage": "client_supplied"}
+
+@app.post("/v1/knowledge/relations")
+def knowledge_relations(input: KnowledgeRelationsInput):
+    return {"relations": find_relations(input.entries, input.entry_id, input.limit),
+            "method": "shared_tags_and_domain",
+            "disclaimer": "Les liens sont des rapprochements thématiques, pas des preuves de causalité."}
 
 @app.get("/health")
 def health():
