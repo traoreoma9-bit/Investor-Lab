@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[]};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
@@ -17,9 +17,21 @@ $("#positions").innerHTML=state.positions.length?state.positions.map((p,i)=>`<tr
 $("#marketRows").innerHTML=state.market.length?state.market.map(m=>`<tr><td>${safe(m.symbol)}</td><td>${safe(m.name)}</td><td>${money(m.price)}</td><td>${safe(m.date)}</td><td>${safe(m.source)}</td></tr>`).join(""):'<tr><td colspan="5">Aucune donnée saisie. Ne pas considérer les exemples comme des cours actuels.</td></tr>';
 $("#journalRows").innerHTML=state.journal.slice().reverse().map(j=>`<li><b>${safe(j.date)}</b> — ${safe(j.text)}</li>`).join("")||"<li>Ton journal est vide.</li>";
 $("#txRows").innerHTML=state.transactions.slice().reverse().map(t=>`<li>${safe(t.date)} — ${safe(t.type)} ${safe(t.symbol)} : ${money(t.amount)}</li>`).join("")||"<li>Aucune transaction virtuelle.</li>";
+
+const pct=(a,b)=>b?((a/b)*100).toFixed(2)+" %":"—";
+const ratio=(a,b)=>b?(a/b).toFixed(2):"—";
+const metrics=c=>({margin:pct(c.profit,c.revenue),roe:pct(c.profit,c.equity),debt:ratio(c.debt,c.equity),eps:c.profit/c.shares,per:c.profit>0&&c.shares>0?(c.price/(c.profit/c.shares)).toFixed(2):"—",yield:pct(c.dividend,c.price)});
+$("#companyRows").innerHTML=state.companies.length?state.companies.map(c=>{const m=metrics(c);return "<tr><td><b>"+safe(c.symbol)+"</b><br>"+safe(c.name)+"<br><small>"+safe(c.year)+"</small></td><td>"+money(c.revenue)+"</td><td>"+money(c.profit)+"</td><td>"+m.margin+"</td><td>"+m.roe+"</td><td>"+m.debt+"</td><td>"+m.per+"</td><td>"+m.yield+"</td><td>"+safe(c.source)+"</td></tr>"}).join(""):'<tr><td colspan="9">Aucune fiche entreprise enregistrée.</td></tr>';
+const options=state.companies.map(c=>'<option value="'+safe(c.symbol)+'">'+safe(c.symbol)+' — '+safe(c.name)+'</option>').join("");
+$("#compareA").innerHTML=options;$("#compareB").innerHTML=options;
+
 }
 function log(text){state.journal.push({date:new Date().toLocaleString("fr-FR"),text});}
 nav();render();
+
+$("#companyForm").addEventListener("submit",e=>{e.preventDefault();const c={symbol:$("#coSymbol").value.trim().toUpperCase(),name:$("#coName").value.trim(),price:num($("#coPrice").value),revenue:num($("#coRevenue").value),profit:num($("#coProfit").value),equity:num($("#coEquity").value),debt:num($("#coDebt").value),shares:num($("#coShares").value),dividend:num($("#coDividend").value||0),year:$("#coYear").value.trim(),source:$("#coSource").value.trim()};if(!c.symbol||!c.name||c.price<0||c.revenue<0||c.equity<0||c.debt<0||c.shares<=0||c.dividend<0||!c.year||!c.source)return alert("Vérifie les données saisies.");const i=state.companies.findIndex(x=>x.symbol===c.symbol);if(i>=0){if(!confirm("Une fiche existe déjà pour ce symbole. La remplacer ?"))return;state.companies[i]=c}else state.companies.push(c);log("Fiche fondamentale enregistrée : "+c.symbol+" ("+c.year+")");save();e.target.reset()});
+$("#compareForm").addEventListener("submit",e=>{e.preventDefault();const a=state.companies.find(c=>c.symbol===$("#compareA").value),b=state.companies.find(c=>c.symbol===$("#compareB").value);if(!a||!b||a.symbol===b.symbol)return alert("Choisis deux entreprises différentes.");const ma=metrics(a),mb=metrics(b);$("#compareNameA").textContent=a.symbol;$("#compareNameB").textContent=b.symbol;const rows=[["Chiffre d'affaires",money(a.revenue),money(b.revenue)],["Résultat net",money(a.profit),money(b.profit)],["Marge nette",ma.margin,mb.margin],["Rentabilité des capitaux propres (ROE)",ma.roe,mb.roe],["Dette / capitaux propres",ma.debt,mb.debt],["Bénéfice par action (BPA)",money(ma.eps),money(mb.eps)],["PER indicatif",ma.per,mb.per],["Rendement du dividende",ma.yield,mb.yield],["Exercice",safe(a.year),safe(b.year)]];$("#compareRows").innerHTML=rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")});
+
 $("#buyForm").addEventListener("submit",e=>{e.preventDefault();const symbol=$("#buySymbol").value.trim().toUpperCase(),qty=num($("#buyQty").value),price=num($("#buyPrice").value),fee=num($("#buyFee").value||0),cost=qty*price+fee;if(!symbol||qty<=0||price<=0||fee<0)return alert("Vérifie les valeurs saisies.");if(cost>state.cash)return alert("Solde virtuel insuffisant.");let p=state.positions.find(x=>x.symbol===symbol);if(p){p.avg=(p.qty*p.avg+qty*price)/(p.qty+qty);p.qty+=qty;p.price=price}else state.positions.push({symbol,qty,avg:price,price});state.cash-=cost;state.transactions.push({date:new Date().toLocaleString("fr-FR"),type:"ACHAT VIRTUEL",symbol,amount:cost});log("Achat virtuel de "+qty+" "+symbol);save();e.target.reset()});
 $("#positions").addEventListener("click",e=>{const i=e.target.dataset.sell;if(i===undefined)return;const p=state.positions[Number(i)];const q=Number(prompt("Quantité à vendre (maximum "+p.qty+")"));if(!Number.isFinite(q)||q<=0||q>p.qty)return alert("Quantité invalide.");const amount=q*p.price;p.qty-=q;state.cash+=amount;state.transactions.push({date:new Date().toLocaleString("fr-FR"),type:"VENTE VIRTUELLE",symbol:p.symbol,amount});log("Vente virtuelle de "+q+" "+p.symbol);if(p.qty===0)state.positions.splice(Number(i),1);save()});
 $("#marketForm").addEventListener("submit",e=>{e.preventDefault();state.market.push({symbol:$("#mSymbol").value.trim().toUpperCase(),name:$("#mName").value.trim(),price:num($("#mPrice").value),date:$("#mDate").value,source:$("#mSource").value.trim()||"Non précisée"});log("Ajout d'une observation de marché pour "+$("#mSymbol").value);save();e.target.reset()});
