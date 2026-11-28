@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[]};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
@@ -24,11 +24,27 @@ const metrics=c=>({margin:pct(c.profit,c.revenue),roe:pct(c.profit,c.equity),deb
 $("#companyRows").innerHTML=state.companies.length?state.companies.map(c=>{const m=metrics(c);return "<tr><td><b>"+safe(c.symbol)+"</b><br>"+safe(c.name)+"<br><small>"+safe(c.year)+"</small></td><td>"+money(c.revenue)+"</td><td>"+money(c.profit)+"</td><td>"+m.margin+"</td><td>"+m.roe+"</td><td>"+m.debt+"</td><td>"+m.per+"</td><td>"+m.yield+"</td><td>"+safe(c.source)+"</td></tr>"}).join(""):'<tr><td colspan="9">Aucune fiche entreprise enregistrée.</td></tr>';
 const options=state.companies.map(c=>'<option value="'+safe(c.symbol)+'">'+safe(c.symbol)+' — '+safe(c.name)+'</option>').join("");
 $("#compareA").innerHTML=options;$("#compareB").innerHTML=options;
+
 $("#userNewsRows").innerHTML=state.userNews.slice().reverse().map(n=>"<li><b>"+safe(n.date)+" · "+safe(n.category)+"</b><br>"+safe(n.title)+"<br>"+safe(n.summary)+"<br><small>"+safe(n.source)+"</small></li>").join("")||"<li>Aucune information personnelle enregistrée.</li>";
+const total=state.positions.reduce((a,p)=>a+p.qty*p.price,0);
+const cost=state.positions.reduce((a,p)=>a+p.qty*p.avg,0);
+const largest=state.positions.slice().sort((a,b)=>(b.qty*b.price)-(a.qty*a.price))[0];
+$("#labValue").textContent=money(total);$("#labCost").textContent=money(cost);
+$("#labPnL").textContent=money(total-cost);
+$("#labConcentration").textContent=largest&&total>0?largest.symbol+" · "+((largest.qty*largest.price/total)*100).toFixed(1)+" %":"—";
+$("#labRiskNote").textContent=state.positions.length?"La position dominante représente la part la plus importante de la valeur suivie. Une concentration élevée peut amplifier le risque spécifique.":"Ajoute des positions virtuelles pour activer les indicateurs.";
+$("#thesisRows").innerHTML=state.theses.slice().reverse().map(t=>'<article class="thesis-item"><b>'+safe(t.symbol)+' · '+safe(t.horizon)+'</b><p><b>Hypothèse :</b> '+safe(t.claim)+'</p><p><b>Arguments :</b> '+safe(t.evidence)+'</p><p><b>Risques :</b> '+safe(t.risks)+'</p><p><b>Invalidation :</b> '+safe(t.invalidation)+'</p><small>'+safe(t.date)+'</small></article>').join("")||'<p class="muted">Aucune thèse enregistrée.</p>';
+$("#eventRows").innerHTML=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(v=>'<li><b>'+safe(v.date)+' · '+safe(v.type)+'</b><br>'+safe(v.entity)+' — '+safe(v.detail)+'<br><small>'+safe(v.source)+'</small></li>').join("")||'<li>Aucun événement enregistré.</li>';
+
 
 }
 function log(text){state.journal.push({date:new Date().toLocaleString("fr-FR"),text});}
 nav();render();
+
+$("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
+$("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
+$("#eventForm").addEventListener("submit",e=>{e.preventDefault();const v={type:$("#eventType").value,date:$("#eventDate").value,entity:$("#eventEntity").value.trim(),source:$("#eventSource").value.trim(),detail:$("#eventDetail").value.trim()};if(!v.date||!v.entity||!v.source||!v.detail)return alert("Complète tous les champs de l'événement.");state.events.push(v);log("Événement ajouté au calendrier : "+v.entity+" — "+v.type);save();e.target.reset()});
+
 
 $("#newsForm").addEventListener("submit",e=>{e.preventDefault();const n={category:$("#newsCategory").value,date:$("#newsDate").value,title:$("#newsTitle").value.trim(),source:$("#newsSource").value.trim(),summary:$("#newsSummary").value.trim()};if(!n.date||!n.title||!n.source||!n.summary)return alert("Complète tous les champs.");state.userNews.push(n);log("Ajout à la veille : "+n.title);save();e.target.reset()});
 $("#companyForm").addEventListener("submit",e=>{e.preventDefault();const c={symbol:$("#coSymbol").value.trim().toUpperCase(),name:$("#coName").value.trim(),price:num($("#coPrice").value),revenue:num($("#coRevenue").value),profit:num($("#coProfit").value),equity:num($("#coEquity").value),debt:num($("#coDebt").value),shares:num($("#coShares").value),dividend:num($("#coDividend").value||0),year:$("#coYear").value.trim(),source:$("#coSource").value.trim()};if(!c.symbol||!c.name||c.price<0||c.revenue<0||c.equity<0||c.debt<0||c.shares<=0||c.dividend<0||!c.year||!c.source)return alert("Vérifie les données saisies.");const i=state.companies.findIndex(x=>x.symbol===c.symbol);if(i>=0){if(!confirm("Une fiche existe déjà pour ce symbole. La remplacer ?"))return;state.companies[i]=c}else state.companies.push(c);log("Fiche fondamentale enregistrée : "+c.symbol+" ("+c.year+")");save();e.target.reset()});
