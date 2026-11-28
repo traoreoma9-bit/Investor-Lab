@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><meta name="description" content="Laboratoire pédagogique BRVM et UMOA"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Investor Lab</title></head>
 <body>
 <header><small>BRVM · UMOA · SIMULATION</small><h1>Investor Lab</h1><div class="muted">Espace personnel d'analyse et d'apprentissage financier</div></header>
-<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
+<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="knowledge">Knowledge Core</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
 <main>
 <section id="dashboard"><div class="notice"><strong>Mode pédagogique uniquement.</strong> Les données de marché sont saisies manuellement et ne constituent pas des cours en temps réel. Aucun ordre financier réel n'est exécuté. Toute décision réelle doit être encadrée par un représentant légal et un intermédiaire agréé.</div><h2>Tableau de bord</h2><div class="grid"><div class="card"><span class="muted">Liquidités virtuelles</span><strong class="metric" id="cash">1 000 FCFA</strong></div><div class="card"><span class="muted">Valeur des positions</span><strong class="metric" id="portfolioValue">0 FCFA</strong></div><div class="card"><span class="muted">Coût d'acquisition estimé</span><strong class="metric" id="invested">0 FCFA</strong></div></div><div class="card"><h3>Premiers pas</h3><p class="muted">1. Ajoute des observations de marché avec leur source et leur date. 2. Simule des achats et ventes dans le portefeuille virtuel. 3. Utilise les calculateurs pour comprendre les mécanismes.</p></div></section>
 <section id="portfolio" hidden><h2>Portefeuille virtuel</h2><div class="notice">Capital de départ : 1 000 FCFA. Les opérations sont fictives et stockées sur cet appareil. Le prix utilisé est celui que tu saisis.</div><div class="card"><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Symbole</th><th>Qté</th><th>Prix moyen</th><th>Prix saisi</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div></div><div class="card"><h3>Simuler un achat</h3><form id="buyForm"><label>Symbole<input id="buySymbol" required maxlength="12" placeholder="Ex. ABC"></label><label>Quantité<input id="buyQty" required type="number" min="1" step="1"></label><label>Prix unitaire (FCFA)<input id="buyPrice" required type="number" min="1" step="1"></label><label>Frais estimés (FCFA)<input id="buyFee" type="number" min="0" step="1" value="0"></label><button class="primary">Simuler l'achat</button></form></div><div class="card"><h3>Historique des opérations</h3><ul id="txRows"></ul></div></section>
@@ -75,6 +75,57 @@
 </section>
 
 
+
+<section id="knowledge" hidden>
+<h2>Knowledge Core · Base de connaissances</h2>
+<div class="notice"><strong>Un référentiel structuré et traçable.</strong> Enregistre des faits sourcés, hypothèses, questions, définitions, observations et règles. Les entrées restent sur cet appareil. Les rapprochements sont thématiques : ils ne démontrent ni causalité ni vérité.</div>
+<div class="grid intelligence-grid">
+<div class="card"><span class="muted">Base locale</span><strong class="metric" id="knowledgeCount">0</strong><span class="muted">Entrées conservées dans ce navigateur.</span></div>
+<div class="card"><span class="muted">Principe central</span><strong class="metric">Traçabilité</strong><span class="muted">Source, date, juridiction et type de connaissance.</span></div>
+<div class="card"><span class="muted">Connexions</span><strong class="metric">15 domaines</strong><span class="muted">Rapprochement par domaine et étiquettes communes.</span></div>
+</div>
+<div class="card">
+<h3>Ajouter une connaissance</h3>
+<form id="knowledgeForm">
+<label>Type
+<select id="knowledgeKind" required>
+<option value="fact">Fait sourcé</option><option value="hypothesis">Hypothèse</option><option value="question">Question de recherche</option><option value="rule">Règle / obligation à vérifier</option><option value="definition">Définition</option><option value="observation">Observation</option>
+</select></label>
+<label>Domaine
+<select id="knowledgeDomain" required>
+<option value="finance">Finance</option><option value="psychology">Psychologie</option><option value="commerce">Commerce</option><option value="technology">Technologie</option><option value="economics">Économie</option><option value="law">Droit</option><option value="geopolitics">Géopolitique</option><option value="environment">Environnement</option><option value="science">Sciences</option><option value="security">Cybersécurité</option><option value="operations">Opérations</option><option value="agriculture">Agriculture</option><option value="education">Éducation</option><option value="energy">Énergie</option><option value="infrastructure">Infrastructures</option>
+</select></label>
+<label style="grid-column:1/-1">Titre<input id="knowledgeTitle" maxlength="180" required placeholder="Ex. Définition du taux directeur"></label>
+<label style="grid-column:1/-1">Contenu / explication<textarea id="knowledgeContent" maxlength="6000" required placeholder="Énonce précisément l'information, l'hypothèse ou la règle à examiner."></textarea></label>
+<label>Nom de la source<input id="knowledgeSourceName" maxlength="180" placeholder="Institution, ouvrage, publication…"></label>
+<label>Date de la source<input id="knowledgeSourceDate" type="date"></label>
+<label style="grid-column:1/-1">URL de la source (HTTPS)<input id="knowledgeSourceUrl" type="url" maxlength="1000" placeholder="https://…"></label>
+<label>Juridiction concernée<input id="knowledgeJurisdiction" maxlength="120" placeholder="Ex. Côte d'Ivoire / UEMOA"></label>
+<label>Étiquettes<input id="knowledgeTags" maxlength="300" placeholder="ex. inflation, banque, taux"></label>
+<button class="primary">Enregistrer dans la base locale</button>
+</form>
+<p class="muted">Règle de saisie : un « fait » exige une source, une URL HTTPS et une date. Une « règle » exige une juridiction. Une entrée sans preuve doit être classée comme hypothèse, question ou observation.</p>
+<div id="knowledgeFormMessage" class="muted" aria-live="polite"></div>
+</div>
+<div class="card">
+<h3>Explorer les connaissances</h3>
+<form id="knowledgeSearchForm">
+<label style="grid-column:1/-1">Recherche textuelle<input id="knowledgeQuery" placeholder="Titre, contenu, source ou étiquette…"></label>
+<label>Domaine
+<select id="knowledgeFilterDomain"><option value="">Tous les domaines</option><option value="finance">Finance</option><option value="psychology">Psychologie</option><option value="commerce">Commerce</option><option value="technology">Technologie</option><option value="economics">Économie</option><option value="law">Droit</option><option value="geopolitics">Géopolitique</option><option value="environment">Environnement</option><option value="science">Sciences</option><option value="security">Cybersécurité</option><option value="operations">Opérations</option><option value="agriculture">Agriculture</option><option value="education">Éducation</option><option value="energy">Énergie</option><option value="infrastructure">Infrastructures</option></select></label>
+<label>Type
+<select id="knowledgeFilterKind"><option value="">Tous les types</option><option value="fact">Fait</option><option value="hypothesis">Hypothèse</option><option value="question">Question</option><option value="rule">Règle</option><option value="definition">Définition</option><option value="observation">Observation</option></select></label>
+<button>Rechercher</button>
+</form>
+<div id="knowledgeResults" aria-live="polite"><p class="muted">Aucune connaissance enregistrée pour le moment.</p></div>
+</div>
+<div class="card">
+<h3>Connexions thématiques</h3>
+<p class="muted">Sélectionne « Relations » sur une entrée pour retrouver les autres connaissances liées par domaine ou étiquettes communes.</p>
+<div id="knowledgeRelations"><p class="muted">Aucune relation calculée.</p></div>
+</div>
+<div class="notice"><b>Limite importante :</b> l'indice de complétude évalue uniquement les métadonnées. Il ne confirme pas l'exactitude d'une information, l'identité d'un éditeur, l'actualité d'une loi ni son applicabilité. Les textes juridiques doivent être contrôlés dans leur version officielle à jour.</div>
+</section>
 <section id="intelligence" hidden>
 <h2>Intelligence multidomaine</h2>
 <div class="notice"><strong>Un même sujet, plusieurs disciplines.</strong> Analyse un projet, une entreprise, un produit ou une décision en croisant les domaines sélectionnés. Le moteur local construit une grille de questions, d'indicateurs et de risques. Il ne s'agit pas encore d'une IA générative et aucune donnée externe n'est recherchée automatiquement.</div>
