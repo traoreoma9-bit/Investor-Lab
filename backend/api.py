@@ -7,6 +7,7 @@ from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, 
 from .intelligence_engine import DOMAINS, analyze_decision
 from .research_core import analyze_dossier
 from .decision_core import evaluate_scenarios
+from .simulation_core import simulate_business
 from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
@@ -87,6 +88,16 @@ class DecisionInput(BaseModel):
     alternatives: list[dict] = Field(min_length=2, max_length=10)
     minimum_coverage: float = Field(default=0.6, gt=0, le=1)
 
+class BusinessSimulationInput(BaseModel):
+    initial_revenue: float = Field(ge=0)
+    operating_margin_pct: float = Field(ge=-100, le=100)
+    annual_growth_pct: float = Field(ge=-100, le=300)
+    tax_rate_pct: float = Field(ge=0, le=100)
+    capex_pct_revenue: float = Field(ge=0, le=200)
+    initial_debt: float = Field(ge=0)
+    interest_rate_pct: float = Field(ge=0, le=100)
+    years: int = Field(default=5, ge=1, le=10)
+
 class ResearchDossierInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     sources: list[dict] = Field(default_factory=list, max_length=200)
@@ -161,6 +172,13 @@ def knowledge_relations(input: KnowledgeRelationsInput):
 @app.post("/v1/knowledge/graph")
 def knowledge_graph(input: KnowledgeGraphInput):
     return build_knowledge_graph(input.entries, input.limit_nodes, input.limit_edges)
+
+@app.post("/v1/simulation/business")
+def business_simulation(input: BusinessSimulationInput):
+    try:
+        return simulate_business(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 @app.post("/v1/decision/evaluate")
 def decision_evaluate(input: DecisionInput):
