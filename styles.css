@@ -3,3 +3,4 @@
 
 .thesis-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#111d25}.thesis-item p{line-height:1.5;margin:8px 0}.thesis-item small{color:var(--muted)}#eventRows{padding-left:20px}
 \n#utpModules,#utpLogs{padding-left:20px}#utpModules li,#utpLogs li{padding:7px 0;border-bottom:1px solid var(--line)}\n
+.rule-results{margin-top:14px;display:grid;gap:8px}.rule-result{border:1px solid var(--line);border-radius:9px;padding:10px;background:#111d25;line-height:1.45}.rule-result.pass{border-left:3px solid #49d6c5}.rule-result.review{border-left:3px solid #e5b85c}.rule-result.blocked{border-left:3px solid #ff8d8d}.check-label{display:flex;align-items:center;gap:9px}.check-label input{width:auto}
