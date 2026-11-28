@@ -62,6 +62,7 @@
   register("research", { description: "Analyse fondamentale, veille et thèses" });
   register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
   register("knowledge-core", { description: "Base locale, provenance des sources et relations thématiques" });
+  register("knowledge-graph", { description: "Visualisation navigable des liens thématiques entre connaissances" });
   register("data-quality", { description: "Contrôle de récence et présence des références" });
   register("risk-engine", { description: "Concentration et simulations de portefeuille" });
   register("calculators", { description: "Calculateurs pédagogiques" });
