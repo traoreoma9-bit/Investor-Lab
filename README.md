@@ -191,3 +191,26 @@ Le moteur local produit, pour les domaines sélectionnés, des questions de vér
 - `tests/test_intelligence_engine.py` : tests de couverture des domaines, de génération et de validation.
 
 Le formulaire web fonctionne localement. Les routes API Python nécessitent le démarrage et l'hébergement sécurisé de FastAPI. Les thèmes de psychologie sont conçus pour comprendre les besoins et protéger l'autonomie des personnes, pas pour manipuler leurs comportements.
+
+
+## Version 1.2 — Knowledge Core
+
+Le Knowledge Core est une base de connaissances locale et traçable, utilisable hors ligne dans l'interface web/PWA. Chaque entrée possède :
+- un type distinct : fait sourcé, hypothèse, question, règle à vérifier, définition ou observation ;
+- un domaine parmi les 15 disciplines ;
+- un titre et un contenu ;
+- des métadonnées de provenance : nom de source, URL HTTPS et date ;
+- une juridiction facultative, obligatoire pour une entrée de type règle ;
+- des étiquettes permettant des rapprochements thématiques.
+
+Les faits exigent une source nommée, une URL HTTPS et une date. Les dates futures et URL non HTTPS sont refusées. Les relations sont calculées à partir des étiquettes et du domaine partagé ; elles ne prouvent ni causalité ni exactitude. L'indice de complétude mesure uniquement la présence de métadonnées et ne valide pas l'éditeur, le contenu ou l'applicabilité d'une loi.
+
+### Moteur et API
+- `backend/knowledge_core.py` : validation, recherche et relations thématiques.
+- `GET /v1/knowledge/catalog` : types, domaines et principes de provenance.
+- `POST /v1/knowledge/validate` : validation des métadonnées d'une entrée.
+- `POST /v1/knowledge/search` : recherche sur un ensemble d'entrées fourni par le client.
+- `POST /v1/knowledge/relations` : rapprochements par domaine et étiquettes.
+- `tests/test_knowledge_core.py` : tests de validation, provenance, recherche et relations.
+
+Les routes FastAPI ne sont pas hébergées automatiquement. L'interface de l'application fonctionne localement et conserve les entrées dans le stockage du navigateur ; les sauvegardes JSON existantes incluent les nouvelles données locales.
