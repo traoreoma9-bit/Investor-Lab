@@ -38,6 +38,21 @@ function restore(){
  try{const cache=JSON.parse(localStorage.getItem(DATA_KEY)||"null");if(cache&&Array.isArray(cache.items)){renderAnalysis(cache.items,cache.retrieved_at);if(results&&!results.innerHTML)results.innerHTML=cache.items.map(renderItem).join("")||'<p class="muted">Aucun titre en cache.</p>';}}
  catch{}
 }
+async function loadScheduledSnapshot(){
+ try{
+  const response=await fetch("./data/news-latest.json?ts="+Date.now(),{cache:"no-store"});
+  if(!response.ok)throw Error("Snapshot HTTP "+response.status);
+  const data=await response.json();
+  const items=Array.isArray(data.items)?data.items:[];
+  results.innerHTML=items.map(renderItem).join("")||'<p class="muted">Aucune publication dans la dernière collecte programmée.</p>';
+  renderAnalysis(items,data.retrieved_at||data.generated_at);
+  try{localStorage.setItem(DATA_KEY,JSON.stringify({items,retrieved_at:data.retrieved_at||data.generated_at,feeds_ok:data.feeds_ok,feeds_checked:data.feeds_checked}));}catch{}
+  const stamp=data.retrieved_at||data.generated_at;
+  status.textContent=(data.feeds_ok||0)+"/"+(data.feeds_checked||0)+" flux institutionnel(s) accessibles · "+items.length+" titres · collecte "+(stamp?new Date(stamp).toLocaleString("fr-FR",{timeZone:"UTC"})+" UTC":"date indisponible")+". Mise à jour planifiée par GitHub Actions.";
+  if(data.errors?.length)status.textContent+=" Dernière erreur : "+data.errors.map(x=>x.error).join("; ");
+  window.InvestorLabUTP?.log("info","news-core","Snapshot institutionnel programmé chargé",{items:items.length,feeds_ok:data.feeds_ok||0});
+ }catch(err){status.textContent="Snapshot programmé indisponible : "+String(err)+". Le cache local ou l’actualisation API peut prendre le relais.";}
+}
 function renderItem(x){
  const d=x.published_at?new Date(x.published_at):null,t=d&&!Number.isNaN(d.getTime())?d.toLocaleString("fr-FR",{timeZone:"UTC"})+" UTC":"Date absente";
  const url=typeof x.url==="string"&&x.url.startsWith("https://")?x.url:"#";
@@ -48,6 +63,7 @@ api.value=saved.apiBase||"https://investor-lab-api.onrender.com";
 feeds.value=Array.isArray(saved.feedUrls)&&saved.feedUrls.length?saved.feedUrls.join("\n"):"https://www.bceao.int/rss.xml";
 status.textContent="Flux BCEAO préconfiguré. Appuie sur « Actualiser les titres » pour charger les dernières publications.";
 restore();
+loadScheduledSnapshot();
 form.addEventListener("submit",async e=>{
  e.preventDefault();const base=api.value.trim().replace(/\/+$/,""),urls=feeds.value.split("\n").map(x=>x.trim()).filter(Boolean);
  try{if(new URL(base).protocol!=="https:")throw Error();}catch{status.textContent="Le serveur API doit avoir une adresse HTTPS valide.";return;}
