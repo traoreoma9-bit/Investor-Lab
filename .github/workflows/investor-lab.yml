@@ -49,13 +49,10 @@ jobs:
             git push origin HEAD:main
           fi
 
-  web:
-    name: Tester et publier le site Web
+  web-build:
+    name: Tester et préparer le site Web
     needs: collect
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     timeout-minutes: 12
     steps:
       - name: Checkout dernière version de main
@@ -97,6 +94,19 @@ jobs:
         with:
           path: www
 
+  web-deploy:
+    name: Publier le site Web
+    needs: web-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publier sur GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
