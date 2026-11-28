@@ -95,6 +95,7 @@ def create_investor_lab_runtime() -> UTPRuntime:
     for name, description in (
         ("portfolio", "Virtual portfolio"),
         ("research", "Fundamental analysis and research"),
+        ("research-core", "Structured research dossiers, source provenance and declared counterevidence"),
         ("multidisciplinary-intelligence", "Cross-domain decision frameworks: finance, psychology, commerce, technology and sciences"),
         ("knowledge-core", "Local knowledge records with provenance, metadata checks and thematic links"),
         ("knowledge-graph", "Bounded graph of thematic associations across knowledge records"),
