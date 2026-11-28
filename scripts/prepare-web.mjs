@@ -42,7 +42,7 @@ try {
     market_data_status: "not_connected",
     limitations: ["Aucun cours de marché en direct.", "Aucune donnée de cotation BRVM connectée."]
   };
-  await writeFile("www/data/news-latest.json", JSON.stringify(fallback, null, 2) + "\\n");
+  await writeFile("www/data/news-latest.json", JSON.stringify(fallback, null, 2));
   console.warn("No scheduled news snapshot found; generated a safe empty fallback.");
 }
 
