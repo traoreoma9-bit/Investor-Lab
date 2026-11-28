@@ -95,6 +95,7 @@ def create_investor_lab_runtime() -> UTPRuntime:
     for name, description in (
         ("portfolio", "Virtual portfolio"),
         ("research", "Fundamental analysis and research"),
+        ("multidisciplinary-intelligence", "Cross-domain decision frameworks: finance, psychology, commerce, technology and sciences"),
         ("market-watch", "Sourced observations and news"),
         ("data-quality", "Transparent recency and source-reference checks"),
         ("risk-engine", "HHI, top-three concentration and scenario diagnostics"),
