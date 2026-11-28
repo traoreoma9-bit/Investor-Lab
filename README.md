@@ -165,3 +165,29 @@ Ces liens sont des points d'entrée institutionnels, pas une bibliothèque jurid
 - `tests/test_rules_engine.py` : tests de dates, sources et limites d'interprétation.
 
 Les contrôles de l'interface fonctionnent localement dans le navigateur. Les routes Python sont disponibles uniquement lorsque l'API FastAPI est lancée et hébergée correctement. Aucune donnée de marché ou base de textes n'est synchronisée automatiquement dans cette version.
+
+
+## Version 1.1 — Intelligence multidomaine
+
+Investor Lab ajoute un espace **Intelligence multidomaine** qui permet d'étudier un même sujet sous plusieurs angles :
+- Finance ;
+- Psychologie et comportement humain ;
+- Commerce et stratégie ;
+- Technologie et ingénierie ;
+- Économie et politiques publiques ;
+- Droit et conformité ;
+- Géopolitique ;
+- Environnement et durabilité ;
+- Sciences et recherche ;
+- Cybersécurité et gouvernance des données ;
+- Opérations et organisation.
+
+Le moteur local produit, pour les domaines sélectionnés, des questions de vérification, des indicateurs à rechercher et des risques à surveiller. Il conserve jusqu'à 20 analyses dans le stockage local de l'appareil et fonctionne sans connexion. Il ne prétend pas fournir une analyse générative, des données en direct ou des conclusions expertes.
+
+### Moteur Python multidisciplinaire
+- `backend/intelligence_engine.py` : référentiel de domaines et fonction `analyze_decision`.
+- `GET /v1/intelligence/domains` : domaines et périmètres.
+- `POST /v1/intelligence/analyze` : génération d'une grille d'analyse croisée.
+- `tests/test_intelligence_engine.py` : tests de couverture des domaines, de génération et de validation.
+
+Le formulaire web fonctionne localement. Les routes API Python nécessitent le démarrage et l'hébergement sécurisé de FastAPI. Les thèmes de psychologie sont conçus pour comprendre les besoins et protéger l'autonomie des personnes, pas pour manipuler leurs comportements.
