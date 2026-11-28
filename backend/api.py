@@ -5,7 +5,7 @@ from .engine import company_metrics, portfolio_summary, compound_future_value, b
 from .data_quality import assess_observation
 from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, review_legal_text
 from .intelligence_engine import DOMAINS, analyze_decision
-from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations
+from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
 utp_runtime = create_investor_lab_runtime()
@@ -75,6 +75,11 @@ class KnowledgeRelationsInput(BaseModel):
     entry_id: str = Field(min_length=1, max_length=100)
     limit: int = Field(default=8, ge=0, le=20)
 
+class KnowledgeGraphInput(BaseModel):
+    entries: list[dict] = Field(max_length=500)
+    limit_nodes: int = Field(default=40, ge=0, le=100)
+    limit_edges: int = Field(default=80, ge=0, le=300)
+
 class IntelligenceInput(BaseModel):
     topic: str = Field(min_length=1, max_length=500)
     context: str = Field(default="", max_length=5000)
@@ -141,6 +146,10 @@ def knowledge_relations(input: KnowledgeRelationsInput):
     return {"relations": find_relations(input.entries, input.entry_id, input.limit),
             "method": "shared_tags_and_domain",
             "disclaimer": "Les liens sont des rapprochements thématiques, pas des preuves de causalité."}
+
+@app.post("/v1/knowledge/graph")
+def knowledge_graph(input: KnowledgeGraphInput):
+    return build_knowledge_graph(input.entries, input.limit_nodes, input.limit_edges)
 
 @app.get("/health")
 def health():
