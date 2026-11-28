@@ -1,6 +1,12 @@
 name: Investor Lab scheduled market intelligence
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/collect_news.py"
+      - "backend/news_core.py"
+      - ".github/workflows/market-intelligence.yml"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
