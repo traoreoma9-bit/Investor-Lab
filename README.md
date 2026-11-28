@@ -84,3 +84,32 @@ Le fichier APK est produit dans `android/app/build/outputs/apk/debug/app-debug.a
 - Calendrier manuel : résultats, assemblées générales, dividendes, adjudications, échéances et événements réglementaires.
 
 Ces outils sont des supports d'apprentissage. Les simulations ne sont pas des prévisions et les indicateurs reposent sur les valeurs saisies par l'utilisateur.
+
+## Architecture multi-langage (version 0.7)
+
+- JavaScript : interface web/PWA, portefeuille virtuel et interactions.
+- Python : moteur de calcul auditable dans backend/engine.py ; API HTTP facultative dans backend/api.py.
+- C : bibliothèque numérique native/finance_core.c, appelée par Python via ctypes lorsqu'elle est compilée. Python reste le repli portable.
+- Android/Java : pont Capacitor natif pour diagnostiquer l'appareil et ouvrir la feuille de partage Android pour une sauvegarde.
+
+### Tests du moteur
+
+```bash
+gcc -std=c11 -O2 -fPIC -shared native/finance_core.c -o native/libinvestor_finance.so
+gcc -std=c11 -Wall -Wextra -Werror -pedantic native/finance_core.c native/test_finance_core.c -lm -o /tmp/investor-lab-c-test
+/tmp/investor-lab-c-test
+python -m unittest discover -s tests -v
+```
+
+### API Python facultative
+
+```bash
+pip install -r requirements.txt
+uvicorn backend.api:app --host 127.0.0.1 --port 8000
+```
+
+Routes : GET /health, POST /v1/company/metrics, POST /v1/portfolio/summary, POST /v1/compound et POST /v1/bond/coupon. L'API ne récupère aucun cours en direct et n'exécute aucun ordre. Avant tout hébergement public, ajouter authentification, limitation de débit, HTTPS et politique CORS restrictive. Aucun secret ne doit être intégré au JavaScript distribué.
+
+### Android
+
+Le code source natif conservé dans android-native/ est copié dans le projet Capacitor généré par GitHub Actions. Il ajoute un diagnostic non sensible de l'appareil et le partage Android d'une sauvegarde texte. Le workflow compile et teste séparément les couches Python, C, JavaScript et Android.
