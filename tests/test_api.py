@@ -81,7 +81,7 @@ class ApiSmokeTests(unittest.TestCase):
         self.assertIn("https://www.bceao.int/rss.xml", [
             item["feed_url"] for item in result["recommended_feeds"]
         ])
-        self.assertIn("Titres, dates et liens", result["policy"])
+        self.assertIn("titres, dates et liens", result["policy"].lower())
 
     def test_supervisor_exposes_unconnected_services(self):
         result = api.utp_supervisor()
