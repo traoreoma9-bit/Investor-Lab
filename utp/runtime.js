@@ -61,6 +61,7 @@
   register("portfolio", { description: "Portefeuille virtuel et suivi des positions" });
   register("research", { description: "Analyse fondamentale, veille et thèses" });
   register("research-core", { description: "Dossiers documentés, provenance et éléments contradictoires" });
+  register("decision-core", { description: "Comparaison multi-critères, pondération transparente et contrôle des données manquantes" });
   register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
   register("knowledge-core", { description: "Base locale, provenance des sources et relations thématiques" });
   register("knowledge-graph", { description: "Visualisation navigable des liens thématiques entre connaissances" });
