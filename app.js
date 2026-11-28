@@ -328,6 +328,24 @@ renderIntelligenceHistory();
 renderResearch();
 renderDecision();
 
+
+$("#businessSimulationForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const p={initial_revenue:num($("#simRevenue").value),operating_margin_pct:num($("#simMargin").value),annual_growth_pct:num($("#simGrowth").value),tax_rate_pct:num($("#simTax").value),capex_pct_revenue:num($("#simCapex").value),initial_debt:num($("#simDebt").value),interest_rate_pct:num($("#simInterest").value),years:Number($("#simYears").value)};
+ if(Object.values(p).some(v=>!Number.isFinite(v))||p.initial_revenue<0||p.operating_margin_pct< -100||p.operating_margin_pct>100||p.annual_growth_pct< -100||p.annual_growth_pct>300||p.tax_rate_pct<0||p.tax_rate_pct>100||p.capex_pct_revenue<0||p.capex_pct_revenue>200||p.initial_debt<0||p.interest_rate_pct<0||p.interest_rate_pct>100||p.years<1||p.years>10)return alert("Vérifie les paramètres de la simulation.");
+ let revenue=p.initial_revenue;let cumulative=0;
+ const rows=[];
+ for(let year=1;year<=p.years;year++){
+  revenue*=1+p.annual_growth_pct/100;
+  const op=revenue*p.operating_margin_pct/100,interest=p.initial_debt*p.interest_rate_pct/100,tax=Math.max(0,op-interest)*p.tax_rate_pct/100,net=op-interest-tax,investment=revenue*p.capex_pct_revenue/100,after=net-investment;
+  cumulative+=after;
+  rows.push({year,revenue,op,interest,tax,net,investment,after,cumulative});
+ }
+ const fmt=v=>money(v);
+ $("#simulationResults").innerHTML='<table><thead><tr><th>Année</th><th>CA</th><th>Résultat opérationnel</th><th>Intérêts</th><th>Impôt</th><th>Résultat net</th><th>Investissement</th><th>Après investissement*</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.year+'</td><td>'+fmt(r.revenue)+'</td><td>'+fmt(r.op)+'</td><td>'+fmt(r.interest)+'</td><td>'+fmt(r.tax)+'</td><td>'+fmt(r.net)+'</td><td>'+fmt(r.investment)+'</td><td>'+fmt(r.after)+'</td></tr>').join("")+'</tbody></table><p><b>Cumul indicatif sur la période :</b> '+fmt(cumulative)+'</p><p class="muted">* Indicateur simplifié = résultat net moins investissements. Dette maintenue constante. Les montants sont issus des seules hypothèses saisies.</p>';
+ if(window.InvestorLabUTP){window.InvestorLabUTP.log("info","simulation-core","Scénario d’entreprise calculé",{years:p.years});window.InvestorLabUTP.emit("simulation.completed",{years:p.years,assumptions:p});}
+});
+
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
 $("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
 $("#eventForm").addEventListener("submit",e=>{e.preventDefault();const v={type:$("#eventType").value,date:$("#eventDate").value,entity:$("#eventEntity").value.trim(),source:$("#eventSource").value.trim(),detail:$("#eventDetail").value.trim()};if(!v.date||!v.entity||!v.source||!v.detail)return alert("Complète tous les champs de l'événement.");state.events.push(v);log("Événement ajouté au calendrier : "+v.entity+" — "+v.type);save();e.target.reset()});
