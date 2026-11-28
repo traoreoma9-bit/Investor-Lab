@@ -74,3 +74,13 @@ cd android
 ```
 
 Le fichier APK est produit dans `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+
+## Laboratoire stratégique (version 0.6)
+
+- Radar du portefeuille virtuel : valeur suivie, coût d'acquisition, gain/perte latent(e) et concentration de la position dominante.
+- Simulateur de choc : applique une variation hypothétique uniforme au portefeuille sans modifier les données enregistrées.
+- Carnet de thèses : hypothèse centrale, arguments sourcés, risques, horizon et critères d'invalidation.
+- Calendrier manuel : résultats, assemblées générales, dividendes, adjudications, échéances et événements réglementaires.
+
+Ces outils sont des supports d'apprentissage. Les simulations ne sont pas des prévisions et les indicateurs reposent sur les valeurs saisies par l'utilisateur.
