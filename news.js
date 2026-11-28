@@ -68,4 +68,9 @@ form.addEventListener("submit",async e=>{
  }catch(err){status.textContent="Connexion impossible : "+String(err)+". Vérifie le serveur Python et son accès HTTPS.";window.InvestorLabUTP?.log("warn","news-core","Échec actualisation des flux",{error:String(err)});}
  finally{button.disabled=false;button.textContent="Actualiser les titres";}
 });
+// Collecte automatique à l’ouverture, puis toutes les 30 minutes tant que l’application reste ouverte.
+const autoRefresh=()=>{if(!document.hidden&&!button.disabled)form.requestSubmit();};
+if(document.readyState==="complete")setTimeout(autoRefresh,900);else window.addEventListener("load",()=>setTimeout(autoRefresh,900),{once:true});
+setInterval(autoRefresh,30*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoRefresh();});
 })();
