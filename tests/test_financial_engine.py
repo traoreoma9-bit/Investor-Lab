@@ -24,6 +24,15 @@ class FinancialEngineTests(unittest.TestCase):
         self.assertAlmostEqual(result["market_value"], 350)
         self.assertAlmostEqual(result["cost_basis"], 280)
         self.assertAlmostEqual(result["unrealized_gain_loss"], 70)
+        expected_hhi = ((200 / 350) ** 2 + (150 / 350) ** 2) * 10000
+        self.assertAlmostEqual(result["hhi_0_to_10000"], expected_hhi)
+        self.assertAlmostEqual(result["top_three_positions_pct"], 100)
+        self.assertGreater(result["effective_position_count"], 1)
+
+    def test_empty_portfolio_has_zero_concentration(self):
+        result = portfolio_summary([])
+        self.assertEqual(result["hhi_0_to_10000"], 0)
+        self.assertEqual(result["effective_position_count"], 0)
 
     def test_negative_position_rejected(self):
         with self.assertRaises(ValueError):
