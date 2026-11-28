@@ -16,3 +16,24 @@
 
 
 .research-assessment{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px;margin:14px 0;background:rgba(16,32,40,.5)}#researchWorkspace form{margin:12px 0}.research-assessment p{margin:7px 0}
+
+/* Investor Lab 1.10 — market terminal and grades */
+.market-terminal{border-color:#3d6570;background:linear-gradient(145deg,#192b35,#14232c)}
+.market-terminal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--accent);font-weight:800}
+.market-live-label{border:1px solid #3d6570;border-radius:20px;padding:5px 9px;color:var(--accent);font-size:11px;white-space:nowrap}
+.market-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:14px 0}
+.market-link{display:flex;flex-direction:column;gap:6px;padding:13px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text);background:#101d25;min-height:82px}
+.market-link b{font-size:14px}.market-link span{font-size:12px;color:var(--muted);line-height:1.4}
+.market-link:hover,.market-primary{border-color:var(--accent)}.market-primary{background:#17343a}
+.market-disclaimer{font-size:12px;margin-bottom:0}
+#newsFeedWorkspace{border:2px solid var(--accent);box-shadow:0 0 0 2px rgba(73,214,197,.08);scroll-margin-top:90px}
+#newsFeedWorkspace form{margin-top:14px}#newsFeedStatus{overflow-wrap:anywhere}
+.grade-scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:7px}
+.grade-chip{padding:9px 5px;text-align:center;border:1px solid var(--line);border-radius:9px;background:#101d25}
+.grade-chip b{display:block;font-size:18px}.grade-chip span{font-size:10px;color:var(--muted)}
+.grade-tag{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;font-weight:800;letter-spacing:.04em}
+.grade-sss{color:#f1d27a;border-color:#9b8243}.grade-ss{color:#d6c5ff;border-color:#76659b}.grade-s{color:#8bd7ff;border-color:#477b99}
+.grade-a{color:#73dfb4;border-color:#3d9273}.grade-b{color:#a9d88d;border-color:#668c4d}.grade-c{color:#d9d58b;border-color:#8c874d}
+.grade-d{color:#e5b879;border-color:#987447}.grade-e{color:#e49b83;border-color:#995d4a}.grade-f{color:#ff8d8d;border-color:#a34d4d}
+@media(max-width:560px){main{padding:12px}.card,.notice{padding:13px}.market-link{min-height:72px}}
