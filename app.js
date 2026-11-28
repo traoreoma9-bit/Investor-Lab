@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[];
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
@@ -142,7 +142,58 @@ $("#intelligenceForm").addEventListener("submit",e=>{
  if(!Array.isArray(state.insights))state.insights=[];
  state.insights.unshift(item);state.insights=state.insights.slice(0,20);save();
 });
-nav();render();
+
+const knowledgeDomains=["finance","psychology","commerce","technology","economics","law","geopolitics","environment","science","security","operations","agriculture","education","energy","infrastructure"];
+const knowledgeKindLabels={fact:"Fait sourcé",hypothesis:"Hypothèse",question:"Question",rule:"Règle à vérifier",definition:"Définition",observation:"Observation"};
+function knowledgeMetadataScore(item){
+ let score=0;
+ if(item.source_name)score+=25;
+ if(item.source_url)score+=25;
+ if(item.source_date)score+=20;
+ if(item.tags&&item.tags.length)score+=15;
+ if(item.jurisdiction||item.domain!=="law")score+=15;
+ return score;
+}
+function renderKnowledge(){
+ const list=Array.isArray(state.knowledge)?state.knowledge:[];
+ const count=$("#knowledgeCount");if(count)count.textContent=String(list.length);
+ const query=($("#knowledgeQuery")?.value||"").trim().toLocaleLowerCase("fr");
+ const domain=$("#knowledgeFilterDomain")?.value||"",kind=$("#knowledgeFilterKind")?.value||"";
+ const rows=list.filter(x=>(!domain||x.domain===domain)&&(!kind||x.kind===kind)&&(!query||[x.title,x.content,x.source_name,(x.tags||[]).join(" ")].join(" ").toLocaleLowerCase("fr").includes(query))).sort((a,b)=>(b.source_date||b.created_at||"").localeCompare(a.source_date||a.created_at||""));
+ const target=$("#knowledgeResults");if(!target)return;
+ target.innerHTML=rows.length?rows.map(x=>{
+  const score=knowledgeMetadataScore(x),source=x.source_url?'<a href="'+safe(x.source_url)+'" target="_blank" rel="noopener noreferrer">Ouvrir la source</a>':'<span class="muted">Aucune source externe déclarée</span>';
+  return '<article class="knowledge-entry"><div class="knowledge-entry-head"><b>'+safe(x.title)+'</b><span class="knowledge-pill">'+safe(knowledgeKindLabels[x.kind]||x.kind)+'</span></div><p class="muted">'+safe(x.domain)+' · ajouté le '+safe(x.created_at||"date inconnue")+'</p><p>'+safe(x.content)+'</p><p class="muted">Source : '+safe(x.source_name||"non renseignée")+' · Date source : '+safe(x.source_date||"non renseignée")+(x.jurisdiction?' · Juridiction : '+safe(x.jurisdiction):"")+'</p><p class="knowledge-tags">'+(x.tags||[]).map(t=>'<span>#'+safe(t)+'</span>').join(" ")+'</p><p class="muted">Complétude des métadonnées : '+score+'/100 — ne vérifie pas la véracité.</p><div class="actions">'+source+' <button type="button" class="small" data-knowledge-relations="'+safe(x.id)+'">Relations</button><button type="button" class="small danger" data-knowledge-delete="'+safe(x.id)+'">Supprimer</button></div></article>';
+ }).join(""):'<p class="muted">Aucun résultat. Essaie une autre recherche ou ajoute une connaissance.</p>';
+ target.querySelectorAll("[data-knowledge-relations]").forEach(btn=>btn.addEventListener("click",()=>renderKnowledgeRelations(btn.dataset.knowledgeRelations)));
+ target.querySelectorAll("[data-knowledge-delete]").forEach(btn=>btn.addEventListener("click",()=>{if(!confirm("Supprimer cette entrée de la base locale ?"))return;state.knowledge=state.knowledge.filter(x=>x.id!==btn.dataset.knowledgeDelete);save();renderKnowledge()}));
+}
+function renderKnowledgeRelations(id){
+ const target=$("#knowledgeRelations");if(!target)return;
+ const current=(state.knowledge||[]).find(x=>x.id===id);if(!current){target.textContent="Entrée introuvable.";return}
+ const ranked=(state.knowledge||[]).filter(x=>x.id!==id).map(x=>{const shared=(current.tags||[]).filter(t=>(x.tags||[]).includes(t));const same=x.domain===current.domain;return {item:x,shared,same,score:shared.length*2+(same?1:0)}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8);
+ target.innerHTML=ranked.length?'<p>Relations proposées pour <b>'+safe(current.title)+'</b> :</p>'+ranked.map(x=>'<article class="knowledge-entry"><b>'+safe(x.item.title)+'</b><p class="muted">'+safe(x.item.domain)+' · '+safe(knowledgeKindLabels[x.item.kind]||x.item.kind)+'</p><p class="muted">'+(x.same?'Même domaine. ':"")+(x.shared.length?'Étiquettes communes : '+x.shared.map(safe).join(", "):"")+'</p></article>').join(""):'<p class="muted">Aucun rapprochement thématique trouvé. Ajoute des étiquettes communes pour relier les concepts.</p>';
+}
+$("#knowledgeForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const item={kind:$("#knowledgeKind").value,domain:$("#knowledgeDomain").value,title:$("#knowledgeTitle").value.trim(),content:$("#knowledgeContent").value.trim(),source_name:$("#knowledgeSourceName").value.trim(),source_url:$("#knowledgeSourceUrl").value.trim(),source_date:$("#knowledgeSourceDate").value,jurisdiction:$("#knowledgeJurisdiction").value.trim(),tags:[...new Set($("#knowledgeTags").value.split(/[,;]/).map(x=>x.trim().toLocaleLowerCase("fr")).filter(Boolean))],created_at:new Date().toISOString().slice(0,10),id:"k-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)};
+ const message=$("#knowledgeFormMessage");
+ if(!knowledgeDomains.includes(item.domain)||!knowledgeKindLabels[item.kind]||!item.title||!item.content)return alert("Vérifie le type, le domaine, le titre et le contenu.");
+ if(item.tags.length>20||item.tags.some(x=>x.length>32))return alert("Limite : 20 étiquettes de 32 caractères maximum.");
+ if(item.source_url){try{const u=new URL(item.source_url);if(u.protocol!=="https:")throw Error()}catch{return alert("L'URL de source doit être valide et utiliser HTTPS.")}}
+ if(item.source_date){const d=new Date(item.source_date+"T00:00:00");if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==item.source_date||item.source_date>new Date().toISOString().slice(0,10))return alert("La date de source est invalide ou future.")}
+ if(item.kind==="fact"&&(!item.source_name||!item.source_url||!item.source_date))return alert("Un fait doit avoir un nom de source, une URL HTTPS et une date. Sans ces éléments, classe-le comme hypothèse ou observation.");
+ if(item.kind==="rule"&&!item.jurisdiction)return alert("Une règle doit préciser sa juridiction.");
+ if(!Array.isArray(state.knowledge))state.knowledge=[];
+ state.knowledge.unshift(item);state.knowledge=state.knowledge.slice(0,500);
+ log("Connaissance ajoutée : "+item.title);save();renderKnowledge();renderKnowledgeRelations(item.id);e.target.reset();
+ if(message)message.textContent="Entrée enregistrée localement. La complétude des métadonnées ne certifie pas son exactitude.";
+});
+$("#knowledgeSearchForm").addEventListener("submit",e=>{e.preventDefault();renderKnowledge()});
+$("#knowledgeQuery").addEventListener("input",renderKnowledge);
+$("#knowledgeFilterDomain").addEventListener("change",renderKnowledge);
+$("#knowledgeFilterKind").addEventListener("change",renderKnowledge);
+\nnav();render();\nrenderKnowledge();
 renderIntelligenceHistory();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
