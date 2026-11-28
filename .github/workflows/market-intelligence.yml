@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: investor-lab-market-intelligence
@@ -44,3 +46,20 @@ jobs:
             git commit -m "chore: refresh scheduled institutional news"
             git push
           fi
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build updated website
+        run: |
+          npm install
+          npm run build:web
+          test -s www/data/news-latest.json
+          test -s www/index.html
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: www
+      - name: Publish updated Investor Lab
+        id: deployment
+        uses: actions/deploy-pages@v4
