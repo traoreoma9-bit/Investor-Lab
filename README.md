@@ -226,3 +226,15 @@ Le Knowledge Graph représente visuellement les entrées du Knowledge Core et le
 - `POST /v1/knowledge/graph` expose ce calcul pour les clients qui fournissent leurs entrées.
 
 Les liens sont des associations de classement, pas des preuves de causalité, de dépendance ou de vérité. Le graphe n'effectue aucune recherche web et ne crée pas de connaissances automatiquement. Les données demeurent locales dans l'application ; l'API ne constitue pas une base de données hébergée.
+
+
+## Version 1.4 — Research Core
+
+Research Core organise le travail de recherche en dossiers locaux :
+- question précise, domaine et hypothèse initiale facultative ;
+- sources documentaires ajoutées manuellement avec titre, type, date, URL HTTPS et extrait facultatif ;
+- attribution explicite d'un rôle à chaque source : favorable, contradictoire ou contexte ;
+- synthèse des positions déclarées, nombre d'hôtes distincts et métadonnées incomplètes ;
+- suppression d'une source ou d'un dossier ; sauvegarde incluse dans l'export JSON général.
+
+Le moteur `backend/research_core.py` expose `analyze_dossier` et la route `POST /v1/research/analyze`. Les résultats ne sont pas un score de vérité : les positions sont déclarées par l'utilisateur, les éditeurs ne sont pas authentifiés et aucune recherche web automatique n'est réalisée. Une URL HTTPS ne certifie pas une source.
