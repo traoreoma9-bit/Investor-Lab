@@ -10,11 +10,30 @@ const num=v=>Number(String(v).replace(",","."));
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render()};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.page)}))}
+function observationQuality(item){
+ const parsed=/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date||"")?new Date(item.date+"T00:00:00"):null;
+ if(!parsed||Number.isNaN(parsed.getTime()))return {score:0,label:"Date invalide",age:null};
+ const today=new Date();today.setHours(0,0,0,0);
+ const age=Math.floor((today-parsed)/86400000);
+ const source=String(item.source||"").trim(),hasSource=!!source,https=/^https:\\/\\//i.test(source);
+ if(age<0)return {score:0,label:"Date future",age};
+ const recency=age<=1?50:age<=7?40:age<=30?25:age<=90?10:0;
+ const score=Math.min(100,recency+(https?25:hasSource?15:0)+(hasSource?25:0));
+ const label=age<=7&&https?"Référence récente":age>90?"Ancienne":age<=30&&hasSource?"À vérifier":"Référence limitée";
+ return {score,label,age};
+}
+
 function render(){
 const value=state.positions.reduce((a,p)=>a+p.qty*p.price,0);
 $("#cash").textContent=money(state.cash);$("#portfolioValue").textContent=money(value);$("#invested").textContent=money(state.positions.reduce((a,p)=>a+p.qty*p.avg,0));
 $("#positions").innerHTML=state.positions.length?state.positions.map((p,i)=>`<tr><td>${safe(p.symbol)}</td><td>${p.qty}</td><td>${money(p.avg)}</td><td>${money(p.price)}</td><td><button data-sell="${i}" class="small danger">Vendre</button></td></tr>`).join(""):'<tr><td colspan="5">Aucune position. Ajoute une position virtuelle ci-dessous.</td></tr>';
-$("#marketRows").innerHTML=state.market.length?state.market.map(m=>`<tr><td>${safe(m.symbol)}</td><td>${safe(m.name)}</td><td>${money(m.price)}</td><td>${safe(m.date)}</td><td>${safe(m.source)}</td></tr>`).join(""):'<tr><td colspan="5">Aucune donnée saisie. Ne pas considérer les exemples comme des cours actuels.</td></tr>';
+const qualityItems=state.market.map(observationQuality);
+const averageQuality=qualityItems.length?Math.round(qualityItems.reduce((sum,q)=>sum+q.score,0)/qualityItems.length):null;
+const staleCount=qualityItems.filter(q=>q.age!==null&&q.age>30).length;
+const futureCount=qualityItems.filter(q=>q.label==="Date future").length;
+const qSummary=$("#marketQualitySummary");
+if(qSummary)qSummary.textContent=averageQuality===null?"Aucune observation enregistrée.":"Score moyen indicatif : "+averageQuality+"/100 · "+staleCount+" observation(s) de plus de 30 jours · "+futureCount+" date(s) future(s). Ce score ne vérifie pas l'authenticité des sources.";
+\n$("#marketRows").innerHTML=state.market.length?state.market.map(m=>{const q=observationQuality(m);return `<tr><td>${safe(m.symbol)}</td><td>${safe(m.name)}</td><td>${money(m.price)}</td><td>${safe(m.date)}</td><td>${safe(m.source)}</td><td>${q.score}/100 · ${safe(q.label)}</td></tr>`}).join(""):'<tr><td colspan="5">Aucune donnée saisie. Ne pas considérer les exemples comme des cours actuels.</td></tr>';
 $("#journalRows").innerHTML=state.journal.slice().reverse().map(j=>`<li><b>${safe(j.date)}</b> — ${safe(j.text)}</li>`).join("")||"<li>Ton journal est vide.</li>";
 $("#txRows").innerHTML=state.transactions.slice().reverse().map(t=>`<li>${safe(t.date)} — ${safe(t.type)} ${safe(t.symbol)} : ${money(t.amount)}</li>`).join("")||"<li>Aucune transaction virtuelle.</li>";
 
