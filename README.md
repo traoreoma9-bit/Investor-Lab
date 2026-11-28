@@ -41,3 +41,36 @@ Ne jamais saisir de mot de passe bancaire, code PIN, numéro de carte ou clé AP
 - `app.js` : logique et stockage local
 - `manifest.webmanifest` : métadonnées PWA
 - `service-worker.js` : cache hors ligne
+
+
+## Application Android (APK)
+
+Le projet utilise Capacitor 6 pour emballer l'interface web dans une application Android.
+
+### Génération automatique
+
+Le workflow GitHub Actions `.github/workflows/android-apk.yml` construit un APK de débogage à chaque modification des fichiers de l'application sur `main`, ou manuellement depuis l'onglet **Actions**.
+
+1. Ouvrir le dépôt GitHub puis l'onglet **Actions**.
+2. Sélectionner **Build Android APK**.
+3. Si nécessaire, utiliser **Run workflow** sur la branche `main`.
+4. Attendre la fin du travail avec le statut vert.
+5. Ouvrir l'exécution terminée et télécharger l'artefact **investor-lab-android-debug**.
+6. Extraire l'archive ZIP pour récupérer `app-debug.apk`.
+
+Cet APK est une version de débogage destinée aux essais. Ce n'est pas encore une version signée de publication Play Store. Le projet Android est généré dans l'environnement de compilation ; il n'est pas nécessaire de posséder Android Studio sur le téléphone pour lancer cette compilation distante.
+
+### Génération locale (ordinateur)
+
+Avec Node.js 20, Java 17 et Android SDK installés :
+
+```bash
+npm install
+npm run build:web
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+Le fichier APK est produit dans `android/app/build/outputs/apk/debug/app-debug.apk`.
