@@ -76,8 +76,10 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
 
       - name: Prepare web application
-        run: npm run build:web
-          test -f www/engines.js && test -f www/news.js
+        run: |
+          npm run build:web
+          test -f www/engines.js
+          test -f www/news.js
 
       - name: Generate Android project
         run: npx cap add android
