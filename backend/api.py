@@ -8,6 +8,7 @@ from .intelligence_engine import DOMAINS, analyze_decision
 from .research_core import analyze_dossier
 from .decision_core import evaluate_scenarios
 from .simulation_core import simulate_business
+from .market_simulation import simulate_market
 from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
@@ -98,6 +99,17 @@ class BusinessSimulationInput(BaseModel):
     interest_rate_pct: float = Field(ge=0, le=100)
     years: int = Field(default=5, ge=1, le=10)
 
+class MarketSimulationInput(BaseModel):
+    initial_price: float = Field(gt=0, le=1e12)
+    base_demand: float = Field(gt=0, le=1e12)
+    base_supply: float = Field(gt=0, le=1e12)
+    demand_elasticity: float = Field(ge=0, le=5)
+    supply_elasticity: float = Field(ge=0, le=5)
+    demand_shock_pct: float = Field(ge=-90, le=300)
+    supply_shock_pct: float = Field(ge=-90, le=300)
+    adjustment_speed: float = Field(ge=0.01, le=1)
+    periods: int = Field(default=6, ge=1, le=24)
+
 class ResearchDossierInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     sources: list[dict] = Field(default_factory=list, max_length=200)
@@ -179,6 +191,14 @@ def business_simulation(input: BusinessSimulationInput):
         return simulate_business(input.model_dump())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+@app.post("/v1/market/simulate")
+def market_simulation(input: MarketSimulationInput):
+    try:
+        return simulate_market(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
 
 @app.post("/v1/decision/evaluate")
 def decision_evaluate(input: DecisionInput):
