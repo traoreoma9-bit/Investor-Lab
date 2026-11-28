@@ -125,3 +125,14 @@ Le dossier `utp/` fournit une première couche d'orchestration intégrée :
 Cette version constitue un noyau local d'orchestration, pas encore un réseau distribué autonome. Les modules Python/C et Android gardent leurs frontières : Python appelle la bibliothèque C compilée ; Android expose uniquement les fonctions natives explicitement déclarées. Le moteur distant, les agents IA, la synchronisation multi-appareils et les flux de marché restent à connecter et à sécuriser.
 
 La page **UTP Engine** affiche le registre et les événements du noyau JavaScript. Le script de préparation copie aussi le runtime UTP dans le paquet web utilisé par Capacitor.
+
+
+### API UTP et moteur financier Python
+
+Le service FastAPI expose maintenant :
+- `GET /health` : état du service de calcul.
+- `GET /v1/utp/health` : diagnostic des modules UTP du processus Python.
+- `POST /v1/utp/modules/{module_name}/status?status=busy` : mise à jour d'un statut de diagnostic.
+- `POST /v1/company/metrics`, `/v1/portfolio/summary`, `/v1/compound` et `/v1/bond/coupon` : calculs pédagogiques.
+
+Démarrage local : `pip install -r requirements.txt`, puis `uvicorn backend.api:app --host 127.0.0.1 --port 8000`. Pour un accès depuis Internet, il faudra déployer le service derrière HTTPS, ajouter authentification, limites de requêtes et journalisation adaptée. Ne pas exposer directement un serveur de développement ni y envoyer de données sensibles.
