@@ -1,0 +1,184 @@
+name: Investor Lab — Pipeline unique
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: investor-lab-pipeline
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collecte institutionnelle
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collecte des actualités institutionnelles
+        run: python scripts/collect_news.py
+
+      - name: Publier le snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/news-latest.json
+          if git diff --cached --quiet; then
+            echo "Snapshot inchangé : aucun commit nécessaire."
+          else
+            git commit -m "chore: refresh scheduled institutional news"
+            git push origin HEAD:main
+          fi
+
+  web:
+    name: Tester et publier le site Web
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout dernière version de main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Valider les scripts JavaScript
+        run: |
+          node --check app.js
+          node --check engines.js
+          node --check news.js
+          node --check rank.js
+          node --check utp/runtime.js
+          node --check scripts/prepare-web.mjs
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
+
+      - name: Construire et vérifier le site
+        run: |
+          npm run build:web
+          test -s www/index.html
+          test -s www/rank.js
+          test -s www/news.js
+          test -s www/CNAME
+          test -f www/.nojekyll
+          test -s www/data/news-latest.json
+          python -m json.tool www/data/news-latest.json > /dev/null
+
+      - name: Charger l'artefact GitHub Pages
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: www
+
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: Tester et construire l'APK Android
+    needs: collect
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout dernière version de main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Compiler et tester le moteur C et Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic -fPIC -shared native/finance_core.c -o native/libinvestor_finance.so
+          gcc -std=c11 -Wall -Wextra -Werror -pedantic native/finance_core.c native/test_finance_core.c -lm -o /tmp/investor-lab-c-test
+          /tmp/investor-lab-c-test
+          python -m unittest discover -s tests -v
+
+      - name: Valider les scripts et configurations
+        run: |
+          node --check app.js
+          node --check engines.js
+          node --check news.js
+          node --check rank.js
+          node --check utp/runtime.js
+          node --check scripts/prepare-web.mjs
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
+
+      - name: Préparer l'application Web
+        run: |
+          npm run build:web
+          test -s www/index.html
+          test -s www/news.js
+          test -s www/rank.js
+          test -s www/data/news-latest.json
+
+      - name: Générer le projet Android
+        run: npx cap add android
+
+      - name: Installer le pont Android natif
+        run: |
+          mkdir -p android/app/src/main/java/com/investorlab/app
+          cp android-native/src/main/java/com/investorlab/app/*.java android/app/src/main/java/com/investorlab/app/
+
+      - name: Synchroniser Capacitor
+        run: npx cap sync android
+
+      - name: Construire l'APK debug
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Publier l'APK comme artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: investor-lab-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
