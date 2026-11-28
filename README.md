@@ -238,3 +238,15 @@ Research Core organise le travail de recherche en dossiers locaux :
 - suppression d'une source ou d'un dossier ; sauvegarde incluse dans l'export JSON général.
 
 Le moteur `backend/research_core.py` expose `analyze_dossier` et la route `POST /v1/research/analyze`. Les résultats ne sont pas un score de vérité : les positions sont déclarées par l'utilisateur, les éditeurs ne sont pas authentifiés et aucune recherche web automatique n'est réalisée. Une URL HTTPS ne certifie pas une source.
+
+
+## Version 1.5 — Decision Core
+
+Decision Core compare de 2 à 10 scénarios sur 1 à 12 critères pondérés. Chaque critère précise son poids et son sens (`higher` ou `lower`). Les valeurs sont normalisées entre 0 et 100 par min-max au sein des scénarios fournis ; le score agrégé est calculé sur les critères renseignés. Un seuil de couverture minimal empêche de classer un scénario trop incomplet. La réponse expose les contributions par critère, les valeurs min/max, les données manquantes, les rangs admissibles et les limites de méthode.
+
+- `backend/decision_core.py` : validation, normalisation, pondération et comparaison.
+- `POST /v1/decision/evaluate` : évaluation de scénarios fournis par le client.
+- `tests/test_decision_core.py` : tests de classement, couverture, valeurs manquantes et validation.
+- Module UTP `decision-core` enregistré dans les runtimes Python et JavaScript.
+
+Les scores dépendent entièrement des critères, poids et valeurs saisis. La normalisation est relative à l'ensemble des options comparées ; l'ajout ou le retrait d'une option peut changer les scores. Un score n'est ni une probabilité, ni une prévision, ni une recommandation. Ce moteur ne collecte aucune donnée externe et ne prend aucune décision à la place de l'utilisateur.
