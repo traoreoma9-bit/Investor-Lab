@@ -1,4 +1,4 @@
-import { mkdir, copyFile, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, writeFile } from "node:fs/promises";
 
 const files = [
   "index.html",
@@ -16,9 +16,35 @@ const files = [
 await mkdir("www/utp", { recursive: true });
 await mkdir("www/data", { recursive: true });
 await mkdir("www", { recursive: true });
+
 for (const file of files) {
   await copyFile(file, `www/${file}`);
 }
-await copyFile("data/news-latest.json", "www/data/news-latest.json");
+
+// The web build must not depend on the scheduled collector having committed
+// its first snapshot already. Concurrent push workflows can build before that
+// collector finishes, so publish a valid empty snapshot as a safe fallback.
+try {
+  await access("data/news-latest.json");
+  await copyFile("data/news-latest.json", "www/data/news-latest.json");
+} catch {
+  const fallback = {
+    generated_at: null,
+    retrieved_at: null,
+    last_attempt_at: null,
+    feeds_checked: 0,
+    feeds_ok: 0,
+    feeds: [],
+    items: [],
+    errors: [{ error: "Aucune collecte programmée disponible pour cette version." }],
+    source_note: "Instantané provisoire : la collecte institutionnelle sera publiée par le workflow dédié.",
+    content_policy: "Titres et liens uniquement ; vérifier les publications originales.",
+    market_data_status: "not_connected",
+    limitations: ["Aucun cours de marché en direct.", "Aucune donnée de cotation BRVM connectée."]
+  };
+  await writeFile("www/data/news-latest.json", JSON.stringify(fallback, null, 2) + "\\n");
+  console.warn("No scheduled news snapshot found; generated a safe empty fallback.");
+}
+
 await writeFile("www/.nojekyll", "");
-console.log("Investor Lab web files copied to www/ (including CNAME and .nojekyll).");
+console.log("Investor Lab web files copied to www/ (including CNAME, .nojekyll and news snapshot).");
