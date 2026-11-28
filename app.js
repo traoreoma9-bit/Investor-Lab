@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[];
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[]};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
