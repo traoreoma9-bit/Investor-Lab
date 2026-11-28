@@ -53,6 +53,17 @@ $("#labValue").textContent=money(total);$("#labCost").textContent=money(cost);
 $("#labPnL").textContent=money(total-cost);
 $("#labConcentration").textContent=largest&&total>0?largest.symbol+" · "+((largest.qty*largest.price/total)*100).toFixed(1)+" %":"—";
 $("#labRiskNote").textContent=state.positions.length?"La position dominante représente la part la plus importante de la valeur suivie. Une concentration élevée peut amplifier le risque spécifique.":"Ajoute des positions virtuelles pour activer les indicateurs.";
+const weights=total>0?state.positions.map(p=>({symbol:p.symbol,value:p.qty*p.price,weight:p.qty*p.price/total})).sort((a,b)=>b.weight-a.weight):[];
+const hhi=weights.reduce((sum,p)=>sum+p.weight*p.weight,0)*10000;
+const effective=hhi>0?10000/hhi:0;
+const topThree=weights.slice(0,3).reduce((sum,p)=>sum+p.weight,0)*100;
+const band=hhi>=2500?"Très concentré":hhi>=1800?"Concentré":hhi>=1000?"Modérément concentré":"Concentration plus répartie";
+$("#labHhi").textContent=weights.length?hhi.toFixed(0)+" / 10 000":"—";
+$("#labEffective").textContent=weights.length?effective.toFixed(2):"—";
+$("#labTopThree").textContent=weights.length?topThree.toFixed(1)+" %":"—";
+$("#labBand").textContent=weights.length?band:"—";
+$("#labWeights").innerHTML=weights.map(p=>"<tr><td>"+safe(p.symbol)+"</td><td>"+money(p.value)+"</td><td>"+(p.weight*100).toFixed(1)+" %</td></tr>").join("")||"<tr><td colspan=\"3\">Aucune position virtuelle.</td></tr>";
+
 $("#thesisRows").innerHTML=state.theses.slice().reverse().map(t=>'<article class="thesis-item"><b>'+safe(t.symbol)+' · '+safe(t.horizon)+'</b><p><b>Hypothèse :</b> '+safe(t.claim)+'</p><p><b>Arguments :</b> '+safe(t.evidence)+'</p><p><b>Risques :</b> '+safe(t.risks)+'</p><p><b>Invalidation :</b> '+safe(t.invalidation)+'</p><small>'+safe(t.date)+'</small></article>').join("")||'<p class="muted">Aucune thèse enregistrée.</p>';
 $("#eventRows").innerHTML=state.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(v=>'<li><b>'+safe(v.date)+' · '+safe(v.type)+'</b><br>'+safe(v.entity)+' — '+safe(v.detail)+'<br><small>'+safe(v.source)+'</small></li>').join("")||'<li>Aucun événement enregistré.</li>';
 
