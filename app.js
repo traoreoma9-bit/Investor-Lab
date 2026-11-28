@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[]};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
@@ -24,11 +24,13 @@ const metrics=c=>({margin:pct(c.profit,c.revenue),roe:pct(c.profit,c.equity),deb
 $("#companyRows").innerHTML=state.companies.length?state.companies.map(c=>{const m=metrics(c);return "<tr><td><b>"+safe(c.symbol)+"</b><br>"+safe(c.name)+"<br><small>"+safe(c.year)+"</small></td><td>"+money(c.revenue)+"</td><td>"+money(c.profit)+"</td><td>"+m.margin+"</td><td>"+m.roe+"</td><td>"+m.debt+"</td><td>"+m.per+"</td><td>"+m.yield+"</td><td>"+safe(c.source)+"</td></tr>"}).join(""):'<tr><td colspan="9">Aucune fiche entreprise enregistrée.</td></tr>';
 const options=state.companies.map(c=>'<option value="'+safe(c.symbol)+'">'+safe(c.symbol)+' — '+safe(c.name)+'</option>').join("");
 $("#compareA").innerHTML=options;$("#compareB").innerHTML=options;
+$("#userNewsRows").innerHTML=state.userNews.slice().reverse().map(n=>"<li><b>"+safe(n.date)+" · "+safe(n.category)+"</b><br>"+safe(n.title)+"<br>"+safe(n.summary)+"<br><small>"+safe(n.source)+"</small></li>").join("")||"<li>Aucune information personnelle enregistrée.</li>";
 
 }
 function log(text){state.journal.push({date:new Date().toLocaleString("fr-FR"),text});}
 nav();render();
 
+$("#newsForm").addEventListener("submit",e=>{e.preventDefault();const n={category:$("#newsCategory").value,date:$("#newsDate").value,title:$("#newsTitle").value.trim(),source:$("#newsSource").value.trim(),summary:$("#newsSummary").value.trim()};if(!n.date||!n.title||!n.source||!n.summary)return alert("Complète tous les champs.");state.userNews.push(n);log("Ajout à la veille : "+n.title);save();e.target.reset()});
 $("#companyForm").addEventListener("submit",e=>{e.preventDefault();const c={symbol:$("#coSymbol").value.trim().toUpperCase(),name:$("#coName").value.trim(),price:num($("#coPrice").value),revenue:num($("#coRevenue").value),profit:num($("#coProfit").value),equity:num($("#coEquity").value),debt:num($("#coDebt").value),shares:num($("#coShares").value),dividend:num($("#coDividend").value||0),year:$("#coYear").value.trim(),source:$("#coSource").value.trim()};if(!c.symbol||!c.name||c.price<0||c.revenue<0||c.equity<0||c.debt<0||c.shares<=0||c.dividend<0||!c.year||!c.source)return alert("Vérifie les données saisies.");const i=state.companies.findIndex(x=>x.symbol===c.symbol);if(i>=0){if(!confirm("Une fiche existe déjà pour ce symbole. La remplacer ?"))return;state.companies[i]=c}else state.companies.push(c);log("Fiche fondamentale enregistrée : "+c.symbol+" ("+c.year+")");save();e.target.reset()});
 $("#compareForm").addEventListener("submit",e=>{e.preventDefault();const a=state.companies.find(c=>c.symbol===$("#compareA").value),b=state.companies.find(c=>c.symbol===$("#compareB").value);if(!a||!b||a.symbol===b.symbol)return alert("Choisis deux entreprises différentes.");const ma=metrics(a),mb=metrics(b);$("#compareNameA").textContent=a.symbol;$("#compareNameB").textContent=b.symbol;const rows=[["Chiffre d'affaires",money(a.revenue),money(b.revenue)],["Résultat net",money(a.profit),money(b.profit)],["Marge nette",ma.margin,mb.margin],["Rentabilité des capitaux propres (ROE)",ma.roe,mb.roe],["Dette / capitaux propres",ma.debt,mb.debt],["Bénéfice par action (BPA)",money(ma.eps),money(mb.eps)],["PER indicatif",ma.per,mb.per],["Rendement du dividende",ma.yield,mb.yield],["Exercice",safe(a.year),safe(b.year)]];$("#compareRows").innerHTML=rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("")});
 
