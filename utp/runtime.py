@@ -96,6 +96,7 @@ def create_investor_lab_runtime() -> UTPRuntime:
         ("portfolio", "Virtual portfolio"),
         ("research", "Fundamental analysis and research"),
         ("research-core", "Structured research dossiers, source provenance and declared counterevidence"),
+        ("decision-core", "Transparent weighted multi-criteria scenario comparison with coverage checks"),
         ("multidisciplinary-intelligence", "Cross-domain decision frameworks: finance, psychology, commerce, technology and sciences"),
         ("knowledge-core", "Local knowledge records with provenance, metadata checks and thematic links"),
         ("knowledge-graph", "Bounded graph of thematic associations across knowledge records"),
