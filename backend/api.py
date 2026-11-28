@@ -6,6 +6,7 @@ from .data_quality import assess_observation
 from .rules_engine import OFFICIAL_SOURCES, RULE_CATALOG, evaluate_observation, review_legal_text
 from .intelligence_engine import DOMAINS, analyze_decision
 from .research_core import analyze_dossier
+from .decision_core import evaluate_scenarios
 from .knowledge_core import KINDS as KNOWLEDGE_KINDS, DOMAINS as KNOWLEDGE_DOMAINS, validate_entry, search_entries, find_relations, build_knowledge_graph
 from utp.runtime import create_investor_lab_runtime
 
@@ -81,6 +82,11 @@ class KnowledgeGraphInput(BaseModel):
     limit_nodes: int = Field(default=40, ge=0, le=100)
     limit_edges: int = Field(default=80, ge=0, le=300)
 
+class DecisionInput(BaseModel):
+    criteria: list[dict] = Field(min_length=1, max_length=12)
+    alternatives: list[dict] = Field(min_length=2, max_length=10)
+    minimum_coverage: float = Field(default=0.6, gt=0, le=1)
+
 class ResearchDossierInput(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     sources: list[dict] = Field(default_factory=list, max_length=200)
@@ -155,6 +161,13 @@ def knowledge_relations(input: KnowledgeRelationsInput):
 @app.post("/v1/knowledge/graph")
 def knowledge_graph(input: KnowledgeGraphInput):
     return build_knowledge_graph(input.entries, input.limit_nodes, input.limit_edges)
+
+@app.post("/v1/decision/evaluate")
+def decision_evaluate(input: DecisionInput):
+    try:
+        return evaluate_scenarios(input.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
 
 @app.post("/v1/research/analyze")
 def research_analyze(input: ResearchDossierInput):
