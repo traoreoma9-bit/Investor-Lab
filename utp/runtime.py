@@ -98,6 +98,7 @@ def create_investor_lab_runtime() -> UTPRuntime:
         ("research-core", "Structured research dossiers, source provenance and declared counterevidence"),
         ("decision-core", "Transparent weighted multi-criteria scenario comparison with coverage checks"),
         ("simulation-core", "Deterministic educational business scenarios with explicit assumptions and limitations"),
+        ("market-simulation", "Stylized supply-demand model with explicit shocks and elasticities; no live prices"),
         ("multidisciplinary-intelligence", "Cross-domain decision frameworks: finance, psychology, commerce, technology and sciences"),
         ("knowledge-core", "Local knowledge records with provenance, metadata checks and thematic links"),
         ("knowledge-graph", "Bounded graph of thematic associations across knowledge records"),
