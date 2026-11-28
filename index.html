@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101820"><meta name="description" content="Laboratoire pédagogique BRVM et UMOA"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Investor Lab</title></head>
 <body>
 <header><small>BRVM · UMOA · SIMULATION</small><h1>Investor Lab</h1><div class="muted">Espace personnel d'analyse et d'apprentissage financier</div></header>
-<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
+<nav aria-label="Navigation principale"><button class="tab active" data-page="dashboard">Vue générale</button><button class="tab" data-page="portfolio">Portefeuille</button><button class="tab" data-page="market">Marché</button><button class="tab" data-page="analysis">Analyse</button><button class="tab" data-page="news">Veille & actualités</button><button class="tab" data-page="lab">Laboratoire stratégique</button><button class="tab" data-page="utp">UTP Engine</button><button class="tab" data-page="intelligence">Intelligence multidomaine</button><button class="tab" data-page="rules">Règles & droit</button><button class="tab" data-page="tools">Calculs</button><button class="tab" data-page="journal">Journal</button><button class="tab" data-page="settings">Données</button></nav>
 <main>
 <section id="dashboard"><div class="notice"><strong>Mode pédagogique uniquement.</strong> Les données de marché sont saisies manuellement et ne constituent pas des cours en temps réel. Aucun ordre financier réel n'est exécuté. Toute décision réelle doit être encadrée par un représentant légal et un intermédiaire agréé.</div><h2>Tableau de bord</h2><div class="grid"><div class="card"><span class="muted">Liquidités virtuelles</span><strong class="metric" id="cash">1 000 FCFA</strong></div><div class="card"><span class="muted">Valeur des positions</span><strong class="metric" id="portfolioValue">0 FCFA</strong></div><div class="card"><span class="muted">Coût d'acquisition estimé</span><strong class="metric" id="invested">0 FCFA</strong></div></div><div class="card"><h3>Premiers pas</h3><p class="muted">1. Ajoute des observations de marché avec leur source et leur date. 2. Simule des achats et ventes dans le portefeuille virtuel. 3. Utilise les calculateurs pour comprendre les mécanismes.</p></div></section>
 <section id="portfolio" hidden><h2>Portefeuille virtuel</h2><div class="notice">Capital de départ : 1 000 FCFA. Les opérations sont fictives et stockées sur cet appareil. Le prix utilisé est celui que tu saisis.</div><div class="card"><h3>Positions</h3><div class="table-wrap"><table><thead><tr><th>Symbole</th><th>Qté</th><th>Prix moyen</th><th>Prix saisi</th><th>Action</th></tr></thead><tbody id="positions"></tbody></table></div></div><div class="card"><h3>Simuler un achat</h3><form id="buyForm"><label>Symbole<input id="buySymbol" required maxlength="12" placeholder="Ex. ABC"></label><label>Quantité<input id="buyQty" required type="number" min="1" step="1"></label><label>Prix unitaire (FCFA)<input id="buyPrice" required type="number" min="1" step="1"></label><label>Frais estimés (FCFA)<input id="buyFee" type="number" min="0" step="1" value="0"></label><button class="primary">Simuler l'achat</button></form></div><div class="card"><h3>Historique des opérations</h3><ul id="txRows"></ul></div></section>
@@ -74,6 +74,42 @@
 <ul id="eventRows"></ul></div>
 </section>
 
+
+<section id="intelligence" hidden>
+<h2>Intelligence multidomaine</h2>
+<div class="notice"><strong>Un même sujet, plusieurs disciplines.</strong> Analyse un projet, une entreprise, un produit ou une décision en croisant les domaines sélectionnés. Le moteur local construit une grille de questions, d'indicateurs et de risques. Il ne s'agit pas encore d'une IA générative et aucune donnée externe n'est recherchée automatiquement.</div>
+<div class="grid intelligence-grid">
+<div class="card"><span class="muted">Domaines disponibles</span><strong class="metric">11</strong><span class="muted">Finance, psychologie, commerce, technologie, économie, droit, géopolitique, environnement, sciences, cybersécurité et opérations.</span></div>
+<div class="card"><span class="muted">Méthode</span><strong class="metric">Analyse croisée</strong><span class="muted">Hypothèses, indicateurs, risques, effets indirects et preuves à collecter.</span></div>
+<div class="card"><span class="muted">Fonctionnement</span><strong class="metric">Local & hors ligne</strong><span class="muted">La grille de base fonctionne sur le téléphone sans compte ni clé API.</span></div>
+</div>
+<div class="card">
+<h3>1. Définir le sujet</h3>
+<form id="intelligenceForm">
+<label style="grid-column:1/-1">Sujet à analyser<input id="intelligenceTopic" required maxlength="500" placeholder="Ex. Développer une entreprise technologique en Afrique de l'Ouest"></label>
+<label style="grid-column:1/-1">Contexte et informations disponibles<textarea id="intelligenceContext" maxlength="5000" placeholder="Objectif, pays, personnes concernées, ressources, contraintes, calendrier…"></textarea></label>
+<div class="domain-picker" style="grid-column:1/-1">
+<p><b>2. Choisir les disciplines</b> <span class="muted">— sélectionne au moins une discipline.</span></p>
+<div class="domain-checks">
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="finance" checked><span><b>Finance</b><small>Capital, rentabilité, trésorerie, risques</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="psychology" checked><span><b>Psychologie</b><small>Comportements, biais, motivation, confiance</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="commerce" checked><span><b>Commerce</b><small>Clients, marché, concurrence, distribution</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="technology" checked><span><b>Technologie</b><small>Architecture, faisabilité, sécurité</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="economics"><span><b>Économie</b><small>Inflation, taux, emploi, productivité</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="law"><span><b>Droit & conformité</b><small>Juridiction, textes, responsabilités</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="geopolitics"><span><b>Géopolitique</b><small>Acteurs, dépendances, risques pays</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="environment"><span><b>Environnement</b><small>Énergie, ressources, impacts</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="science"><span><b>Sciences & recherche</b><small>Hypothèses, mesures, validation</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="security"><span><b>Cybersécurité & données</b><small>Confidentialité, accès, sauvegardes</small></span></label>
+<label class="domain-option"><input type="checkbox" name="intelligenceDomain" value="operations"><span><b>Opérations & organisation</b><small>Processus, équipes, qualité, délais</small></span></label>
+</div></div>
+<button class="primary">Construire l'analyse croisée</button>
+</form>
+</div>
+<div class="card"><h3>3. Résultat de l'analyse</h3><div id="intelligenceResult" aria-live="polite"><p class="muted">Définis un sujet et lance l'analyse pour obtenir les questions et points de contrôle.</p></div></div>
+<div class="card"><h3>Historique des analyses</h3><div id="intelligenceHistory"><p class="muted">Aucune analyse enregistrée sur cet appareil.</p></div></div>
+<div class="notice"><b>Règle de qualité :</b> une analyse générée n'est pas une preuve. Pour chaque affirmation importante, ajoute une source, une date, une unité de mesure et le degré d'incertitude. Les domaines psychologie et comportement doivent servir à mieux comprendre et respecter les personnes, jamais à les manipuler.</div>
+</section>
 <section id="rules" hidden>
 <h2>Règles, conformité documentaire et droit</h2>
 <div class="notice"><strong>Référentiel de contrôle, pas avis juridique.</strong> Investor Lab utilise des sources institutionnelles comme points de départ. Les textes peuvent être modifiés et leur application dépend du pays, de l'activité, du produit et de la situation. Une fiche ou un contrôle vert ne certifie jamais la conformité d'une opération.</div>
