@@ -38,7 +38,7 @@ class KnowledgeCoreTests(unittest.TestCase):
         entries = [
             {"id":"a","domain":"finance","kind":"fact","title":"Taux","tags":["banque","taux"],"source_date":"2026-11-20"},
             {"id":"b","domain":"economics","kind":"definition","title":"Monnaie","tags":["banque","taux"],"source_date":"2026-11-21"},
-            {"id":"c","domain":"law","kind":"rule","title":"Réglementation","tags":["droit"],"source_date":"2026-11-22"},
+            {"id":"c","domain":"law","kind":"rule","title":"Réglementation","tags":["droit"],"source_date":"2026-11-19"},
         ]
         graph = build_knowledge_graph(entries, limit_nodes=2, limit_edges=1)
         self.assertEqual(graph["node_count"], 2)
