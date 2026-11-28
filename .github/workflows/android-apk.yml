@@ -10,6 +10,7 @@ on:
       - "app.js"
       - "engines.js"
       - "news.js"
+      - "rank.js"
       - "manifest.webmanifest"
       - "service-worker.js"
       - "package.json"
@@ -71,6 +72,7 @@ jobs:
           node --check app.js
           node --check engines.js
           node --check news.js
+          node --check rank.js
           node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
@@ -80,6 +82,7 @@ jobs:
           npm run build:web
           test -f www/engines.js
           test -f www/news.js
+          test -f www/rank.js
 
       - name: Generate Android project
         run: npx cap add android
