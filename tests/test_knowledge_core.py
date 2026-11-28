@@ -18,6 +18,8 @@ class KnowledgeCoreTests(unittest.TestCase):
     def test_rule_requires_jurisdiction(self):
         with self.assertRaises(ValueError):
             validate_entry(self.base(kind="rule", jurisdiction=""))
+        with self.assertRaises(ValueError):
+            validate_entry(self.base(kind="rule", source_name="", source_url="", source_date=""))
 
     def test_rejects_http_and_future_date(self):
         with self.assertRaises(ValueError):
