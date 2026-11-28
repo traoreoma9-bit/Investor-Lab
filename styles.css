@@ -13,3 +13,6 @@
 
 
 .knowledge-graph{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(5,14,20,.28);margin:12px 0}.knowledge-graph svg{display:block;width:100%;min-width:520px;height:auto;max-height:520px;color:var(--accent)}.knowledge-graph line{pointer-events:stroke}.knowledge-graph .knowledge-node{cursor:pointer;outline:none}.knowledge-graph .knowledge-node circle{transition:fill-opacity .15s,stroke-width .15s}.knowledge-graph .knowledge-node:hover circle,.knowledge-graph .knowledge-node:focus circle,.knowledge-graph .knowledge-node.selected circle{fill-opacity:.48;stroke-width:3}.knowledge-graph .knowledge-node text{font-size:11px;fill:var(--text);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}.graph-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+
+
+.research-assessment{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px;margin:14px 0;background:rgba(16,32,40,.5)}#researchWorkspace form{margin:12px 0}.research-assessment p{margin:7px 0}
