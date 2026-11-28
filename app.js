@@ -1,13 +1,13 @@
 (() => {
 "use strict";
 const KEY="investorLab.v1";
-const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[]};
+const initial={cash:1000,positions:[],watchlist:[],journal:[],market:[],transactions:[],companies:[],userNews:[],theses:[],events:[],insights:[],knowledge:[],research:[],activeResearchId:null};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n)||0)+" FCFA";
 const num=v=>Number(String(v).replace(",","."));
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory()};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory();if(typeof renderResearch==="function")renderResearch()};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.page)}))}
 function observationQuality(item){
@@ -154,6 +154,43 @@ function knowledgeMetadataScore(item){
  if(item.jurisdiction||item.domain!=="law")score+=15;
  return score;
 }
+
+function researchAssessment(dossier){
+ const sources=Array.isArray(dossier.sources)?dossier.sources:[];
+ const counts={supports:0,contradicts:0,context:0};
+ let incomplete=0;const hosts=new Set();
+ sources.forEach(s=>{if(counts[s.stance]!==undefined)counts[s.stance]++;try{const u=new URL(s.url);if(u.protocol==="https:")hosts.add(u.host);else incomplete++}catch{incomplete++}if(!s.title||!s.publication_date||!s.source_type)incomplete++});
+ let status="Insuffisance d'éléments",note="Aucun élément favorable ou contradictoire n'a été déclaré.";
+ if(counts.supports&&counts.contradicts){status="Éléments mixtes";note="Le dossier contient des éléments favorables et contradictoires. Examine leurs méthodes, dates et périmètres."}
+ else if(counts.supports){status="Éléments favorables consignés";note="Des éléments favorables ont été consignés, sans démontrer la proposition."}
+ else if(counts.contradicts){status="Éléments contradictoires consignés";note="Des éléments contradictoires ont été consignés, sans suffire à réfuter la proposition."}
+ return {counts,status,note,incomplete,hosts:hosts.size};
+}
+function renderResearch(){
+ const list=Array.isArray(state.research)?state.research:[];
+ const count=$("#researchCount"),sourceCount=$("#researchSourceCount"),listTarget=$("#researchDossierList"),workspace=$("#researchWorkspace");
+ if(!listTarget||!workspace)return;
+ if(count)count.textContent=String(list.length);
+ if(sourceCount)sourceCount.textContent=String(list.reduce((n,d)=>n+(d.sources||[]).length,0));
+ if(!list.some(d=>d.id===state.activeResearchId))state.activeResearchId=list[0]?.id||null;
+ listTarget.innerHTML=list.length?list.map(d=>'<article class="knowledge-entry"><div class="knowledge-entry-head"><b>'+safe(d.title)+'</b><span class="knowledge-pill">'+safe(d.domain)+'</span></div><p class="muted">'+safe(d.created_at)+' · '+(d.sources||[]).length+' source(s)</p><p>'+safe(d.question)+'</p><div class="actions"><button type="button" class="small" data-research-open="'+safe(d.id)+'">Ouvrir</button><button type="button" class="small danger" data-research-delete="'+safe(d.id)+'">Supprimer</button></div></article>').join(""):'<p class="muted">Aucun dossier pour le moment.</p>';
+ listTarget.querySelectorAll("[data-research-open]").forEach(b=>b.addEventListener("click",()=>{state.activeResearchId=b.dataset.researchOpen;renderResearch()}));
+ listTarget.querySelectorAll("[data-research-delete]").forEach(b=>b.addEventListener("click",()=>{if(!confirm("Supprimer ce dossier de recherche local ?"))return;state.research=state.research.filter(d=>d.id!==b.dataset.researchDelete);if(state.activeResearchId===b.dataset.researchDelete)state.activeResearchId=null;save()}));
+ const d=list.find(x=>x.id===state.activeResearchId);
+ if(!d){workspace.innerHTML='<p class="muted">Crée ou sélectionne un dossier pour commencer.</p>';return}
+ const assessment=researchAssessment(d);
+ const sources=(d.sources||[]).map((s,i)=>'<article class="knowledge-entry"><div class="knowledge-entry-head"><b>'+safe(s.title)+'</b><span class="knowledge-pill">'+(s.stance==="supports"?"Favorable":s.stance==="contradicts"?"Contradictoire":"Contexte")+'</span></div><p class="muted">'+safe(s.source_type)+' · '+safe(s.publication_date)+' · '+safe(s.url)+'</p>'+(s.excerpt?'<p>'+safe(s.excerpt)+'</p>':"")+'<button type="button" class="small danger" data-research-source-delete="'+i+'">Retirer cette source</button></article>').join("");
+ workspace.innerHTML='<h4>'+safe(d.title)+'</h4><p class="muted">'+safe(d.domain)+' · créé le '+safe(d.created_at)+'</p><p><b>Question :</b> '+safe(d.question)+'</p>'+(d.hypothesis?'<p><b>Hypothèse initiale :</b> '+safe(d.hypothesis)+'</p>':"")+'<div class="research-assessment"><b>'+safe(assessment.status)+'</b><p>'+safe(assessment.note)+'</p><p class="muted">Favorables : '+assessment.counts.supports+' · Contradictoires : '+assessment.counts.contradicts+' · Contexte : '+assessment.counts.context+' · Hôtes HTTPS distincts : '+assessment.hosts+' · Métadonnées à compléter : '+assessment.incomplete+'</p></div><h4>Ajouter une source</h4><form id="researchSourceForm"><label>Titre de la source<input id="researchSourceTitle" maxlength="180" required></label><label>Type<select id="researchSourceType"><option value="official">Institutionnel / officiel</option><option value="academic">Académique</option><option value="media">Média</option><option value="other">Autre</option></select></label><label>Rôle dans le dossier<select id="researchSourceStance"><option value="supports">Soutient la proposition</option><option value="contradicts">La contredit / la nuance</option><option value="context">Apporte du contexte</option></select></label><label>Date de publication<input id="researchSourceDate" type="date" required></label><label style="grid-column:1/-1">URL HTTPS<input id="researchSourceUrl" type="url" maxlength="1000" required placeholder="https://…"></label><label style="grid-column:1/-1">Extrait ou note (facultatif)<textarea id="researchSourceExcerpt" maxlength="2000" placeholder="Résume avec tes mots le passage pertinent."></textarea></label><button class="primary">Ajouter à ce dossier</button></form><h4>Sources consignées ('+(d.sources||[]).length+')</h4>'+(sources||'<p class="muted">Aucune source pour le moment.</p>')+'<p class="muted">Cette synthèse compte les positions que tu as attribuées. Elle n'évalue pas l'autorité, la méthode, l'exactitude ou l'indépendance des sources.</p>';
+ workspace.querySelectorAll("[data-research-source-delete]").forEach(b=>b.addEventListener("click",()=>{d.sources.splice(Number(b.dataset.researchSourceDelete),1);save()}));
+ $("#researchSourceForm")?.addEventListener("submit",e=>{
+  e.preventDefault();
+  const item={title:$("#researchSourceTitle").value.trim(),source_type:$("#researchSourceType").value,stance:$("#researchSourceStance").value,publication_date:$("#researchSourceDate").value,url:$("#researchSourceUrl").value.trim(),excerpt:$("#researchSourceExcerpt").value.trim()};
+  try{const u=new URL(item.url);if(u.protocol!=="https:")throw Error()}catch{return alert("La source doit utiliser une URL HTTPS valide.")}
+  const day=new Date(item.publication_date+"T00:00:00");if(Number.isNaN(day.getTime())||day.toISOString().slice(0,10)!==item.publication_date||item.publication_date>new Date().toISOString().slice(0,10))return alert("Date de publication invalide ou future.");
+  if(!Array.isArray(d.sources))d.sources=[];if(d.sources.length>=200)return alert("Limite de 200 sources par dossier.");
+  d.sources.push(item);log("Source ajoutée au dossier : "+d.title);save();
+ });
+}
 function renderKnowledge(){
  const list=Array.isArray(state.knowledge)?state.knowledge:[];
  const count=$("#knowledgeCount");if(count)count.textContent=String(list.length);
@@ -213,6 +250,15 @@ $("#knowledgeForm").addEventListener("submit",e=>{
  log("Connaissance ajoutée : "+item.title);save();renderKnowledge();renderKnowledgeRelations(item.id);e.target.reset();
  if(message)message.textContent="Entrée enregistrée localement. La complétude des métadonnées ne certifie pas son exactitude.";
 });
+
+$("#researchDossierForm")?.addEventListener("submit",e=>{
+ e.preventDefault();
+ const dossier={id:"r-"+Date.now()+"-"+Math.random().toString(36).slice(2,8),title:$("#researchTitle").value.trim(),domain:$("#researchDomain").value,question:$("#researchQuestion").value.trim(),hypothesis:$("#researchHypothesis").value.trim(),created_at:new Date().toISOString().slice(0,10),sources:[]};
+ if(!dossier.title||!dossier.question)return alert("Le titre et la question sont obligatoires.");
+ if(!Array.isArray(state.research))state.research=[];
+ if(state.research.length>=100)return alert("Limite de 100 dossiers de recherche locaux.");
+ state.research.unshift(dossier);state.activeResearchId=dossier.id;log("Dossier de recherche créé : "+dossier.title);save();e.target.reset();
+});
 $("#knowledgeGraphRefresh")?.addEventListener("click",renderKnowledgeGraph);
 $("#knowledgeSearchForm").addEventListener("submit",e=>{e.preventDefault();renderKnowledge()});
 $("#knowledgeQuery").addEventListener("input",renderKnowledge);
@@ -221,6 +267,7 @@ $("#knowledgeFilterKind").addEventListener("change",renderKnowledge);
 nav();render();
 renderKnowledge();
 renderIntelligenceHistory();
+renderResearch();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
 $("#thesisForm").addEventListener("submit",e=>{e.preventDefault();const t={symbol:$("#thesisSymbol").value.trim().toUpperCase(),horizon:$("#thesisHorizon").value,claim:$("#thesisClaim").value.trim(),evidence:$("#thesisEvidence").value.trim(),risks:$("#thesisRisks").value.trim(),invalidation:$("#thesisInvalidation").value.trim(),date:new Date().toLocaleDateString("fr-FR")};if(!t.symbol||!t.claim||!t.evidence||!t.risks||!t.invalidation)return alert("Complète tous les champs de la thèse.");state.theses.push(t);log("Thèse analytique créée pour "+t.symbol);save();e.target.reset()});
