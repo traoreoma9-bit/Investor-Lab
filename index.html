@@ -44,7 +44,17 @@
 <div><span class="muted">Coût d'acquisition</span><strong class="metric" id="labCost">0 FCFA</strong></div>
 <div><span class="muted">Gain / perte latent(e)</span><strong class="metric" id="labPnL">0 FCFA</strong></div>
 <div><span class="muted">Position dominante</span><strong class="metric" id="labConcentration">—</strong></div>
-</div><p class="muted" id="labRiskNote">Les calculs utilisent les derniers prix saisis dans les positions virtuelles. Mets-les à jour avec des observations datées et sourcées.</p></div>
+</div><p class="muted" id="labRiskNote">Les calculs utilisent les derniers prix saisis dans les positions virtuelles. Mets-les à jour avec des observations datées et sourcées.</p>
+<div class="grid">
+<div><span class="muted">Indice HHI</span><strong class="metric" id="labHhi">—</strong></div>
+<div><span class="muted">Positions effectives</span><strong class="metric" id="labEffective">—</strong></div>
+<div><span class="muted">Poids des 3 premières</span><strong class="metric" id="labTopThree">—</strong></div>
+<div><span class="muted">Lecture de concentration</span><strong class="metric" id="labBand">—</strong></div>
+</div>
+<p class="muted">HHI = somme des carrés des poids de chaque position. Le nombre effectif = 10 000 / HHI. Ces repères décrivent la concentration uniquement ; ils ne mesurent pas la volatilité, les corrélations ni le risque de perte.</p>
+<h3>Répartition du portefeuille virtuel</h3>
+<div class="table-wrap"><table><thead><tr><th>Actif</th><th>Valeur suivie</th><th>Poids</th></tr></thead><tbody id="labWeights"><tr><td colspan="3">Aucune position virtuelle.</td></tr></tbody></table></div>
+</div>
 <div class="card"><h3>Simulateur de choc</h3><p class="muted">Applique une variation fictive uniforme à la valeur actuelle des positions. Cela ne modifie ni les cours enregistrés ni ton portefeuille.</p>
 <form id="scenarioForm"><label>Variation hypothétique (%)<input id="scenarioShock" type="number" min="-100" max="300" step="0.5" value="-10" required></label><button class="primary">Simuler le scénario</button></form>
 <div class="grid"><div><span class="muted">Valeur après choc</span><strong class="metric" id="scenarioValue">—</strong></div><div><span class="muted">Variation estimée</span><strong class="metric" id="scenarioDelta">—</strong></div></div>
