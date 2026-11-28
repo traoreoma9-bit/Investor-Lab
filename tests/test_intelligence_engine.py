@@ -3,8 +3,9 @@ from backend.intelligence_engine import DOMAINS, analyze_decision
 
 class MultidisciplinaryEngineTests(unittest.TestCase):
     def test_domains_cover_major_disciplines(self):
-        for key in ("finance", "psychology", "commerce", "technology", "economics", "law", "science"):
+        for key in ("finance", "psychology", "commerce", "technology", "economics", "law", "science", "agriculture", "education", "energy", "infrastructure"):
             self.assertIn(key, DOMAINS)
+        self.assertEqual(len(DOMAINS), 15)
 
     def test_generates_cross_domain_review(self):
         result = analyze_decision("Créer une entreprise", "Application mobile", ["finance", "commerce", "technology"])
