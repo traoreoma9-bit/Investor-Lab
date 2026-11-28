@@ -55,3 +55,44 @@
 /* Automatic news collection: hide advanced source configuration in normal use. */
 #newsFeedForm label{display:none!important}
 #newsFeedForm{grid-template-columns:1fr!important}
+
+
+/* Investor Lab 1.12 — multi-market charts and portfolio visuals */
+.chart-toolbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chart-controls{display:flex;gap:9px;flex-wrap:wrap}
+.chart-controls label{min-width:130px}
+.chart-container{width:100%;min-width:0;overflow-x:auto}
+.chart-container svg{display:block;width:100%;min-width:340px;height:auto;max-height:340px}
+.chart-grid{stroke:rgba(145,170,180,.2);stroke-width:1;stroke-dasharray:3 4}
+.chart-axis{font-size:11px;fill:var(--muted)}
+.chart-line{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-point{fill:var(--accent);stroke:#10202a;stroke-width:2}
+.chart-bar{fill:var(--accent);opacity:.78}
+.category-bars{display:grid;gap:12px;padding:8px 0}
+.category-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(80px,2fr) 54px;align-items:center;gap:9px;margin:8px 0;font-size:12px}
+.category-row>span{overflow-wrap:anywhere;color:var(--muted)}
+.category-row>b{text-align:right;font-variant-numeric:tabular-nums}
+.category-track{height:9px;border-radius:20px;background:#263640;overflow:hidden}
+.category-track i{display:block;height:100%;border-radius:20px;background:var(--accent)}
+.allocation-layout{display:grid;grid-template-columns:minmax(105px,140px) 1fr;align-items:center;gap:16px}
+.allocation-layout>svg{width:100%;max-width:140px;height:auto}
+.donut-total{font-size:19px;font-weight:800;fill:var(--text)}
+.donut-caption{font-size:8px;fill:var(--muted)}
+.allocation-legend{display:grid;gap:8px;min-width:0}
+.allocation-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px}
+.allocation-item i{width:9px;height:9px;border-radius:50%}
+.allocation-item span{overflow-wrap:anywhere;color:var(--muted)}
+.allocation-item b{font-variant-numeric:tabular-nums}
+.market-overview .card{min-width:0}
+.market-overview .metric{overflow-wrap:anywhere}
+#marketForm{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+#marketForm button{align-self:end}
+.market-overview{margin-bottom:12px}
+@media(max-width:560px){
+ .allocation-layout{grid-template-columns:1fr;justify-items:center}
+ .allocation-layout>svg{max-width:125px}
+ .allocation-legend{width:100%}
+ .chart-controls{width:100%}
+ .chart-controls label{flex:1}
+ .category-row{grid-template-columns:minmax(75px,1fr) minmax(60px,1.5fr) 42px}
+}
