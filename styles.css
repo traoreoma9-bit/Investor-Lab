@@ -37,3 +37,17 @@
 .grade-a{color:#73dfb4;border-color:#3d9273}.grade-b{color:#a9d88d;border-color:#668c4d}.grade-c{color:#d9d58b;border-color:#8c874d}
 .grade-d{color:#e5b879;border-color:#987447}.grade-e{color:#e49b83;border-color:#995d4a}.grade-f{color:#ff8d8d;border-color:#a34d4d}
 @media(max-width:560px){main{padding:12px}.card,.notice{padding:13px}.market-link{min-height:72px}}
+
+/* Investor Lab 1.11 — thematic news reader */
+.news-intelligence{border-color:#416d76}
+.news-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.news-stats>div{display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#101d25;min-width:0}
+.news-stats b{font-size:16px;overflow-wrap:anywhere}.news-stats span,.news-theme-head span{font-size:11px;color:var(--muted)}
+.news-theme{padding:11px 0;border-bottom:1px solid var(--line)}
+.news-theme-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.news-theme-bar{height:5px;border-radius:5px;background:#263640;margin:8px 0;overflow:hidden}
+.news-theme-bar i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.news-theme ul{list-style:none;padding:0;margin:8px 0}
+.news-theme li{padding:9px 0;border-top:1px solid rgba(130,160,170,.16);overflow-wrap:anywhere}
+.news-theme li small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.news-theme li p{font-size:12px;line-height:1.45;margin:6px 0}
