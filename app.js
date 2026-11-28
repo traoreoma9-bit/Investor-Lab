@@ -70,6 +70,38 @@ $("#eventRows").innerHTML=state.events.slice().sort((a,b)=>a.date.localeCompare(
 
 }
 function log(text){state.journal.push({date:new Date().toLocaleString("fr-FR"),text});}
+
+function showRuleFindings(target,result){
+ const node=$(target);if(!node)return;
+ const rows=(result.findings||[]).map(item=>'<div class="rule-result '+safe(item.status)+'"><b>'+safe(item.rule_id||item.check||"Contrôle")+' · '+safe(item.status)+'</b><br>'+safe(item.message)+'</div>').join("");
+ node.innerHTML='<p><b>État : '+safe(result.status)+'</b></p>'+rows+'<p class="muted">'+safe(result.disclaimer||"")+'</p>';
+}
+$("#observationRulesForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const date=$("#ruleDate").value,source=$("#ruleSource").value.trim();
+ const parsed=/^\\d{4}-\\d{2}-\\d{2}$/.test(date)?new Date(date+"T00:00:00"):null;
+ const today=new Date();today.setHours(0,0,0,0);
+ const future=parsed&&parsed>today,valid=parsed&&!Number.isNaN(parsed.getTime());
+ const findings=[
+  {rule_id:"IL-DATA-002",status:!valid||future?"blocked":"pass",message:!valid?"Date absente ou invalide.":future?"La date saisie est dans le futur.":"Date valide et non future."},
+  {rule_id:"IL-DATA-001",status:source?"pass":"blocked",message:source?"Référence renseignée.":"Une source est obligatoire."},
+  {rule_id:"IL-DATA-003",status:"review",message:/^https:\\/\\//i.test(source)?"Lien HTTPS présent : vérifier l'identité du site et le document exact.":"Vérifier que la source est primaire et institutionnelle."}
+ ];
+ const blocked=findings.some(x=>x.status==="blocked");
+ showRuleFindings("#ruleObservationResult",{status:blocked?"blocked":"review_required",findings,disclaimer:"Contrôle documentaire uniquement ; il ne certifie ni l'exactitude du prix ni la conformité juridique."});
+});
+$("#legalReviewForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const checks=[
+  ["IL-LAW-001","Juridiction",!!$("#legalJurisdiction").value.trim(),"Précise le pays, l'union ou l'espace juridique."],
+  ["IL-LAW-002","Publication",!!$("#legalPublication").value,"Renseigne la date de publication."],
+  ["IL-LAW-002","Entrée en vigueur",!!$("#legalEffective").value,"Vérifie la date d'entrée en vigueur."],
+  ["IL-LAW-002","Version actuelle",$("#legalVersion").checked,"Vérifie les modifications et abrogations."],
+  ["IL-LAW-003","Champ d'application",$("#legalScope").checked,"Identifie les personnes, activités et opérations visées."],
+  ["IL-DATA-001","Source officielle",/^https:\\/\\//i.test($("#legalSource").value.trim()),"Utilise le texte ou portail officiel."]
+ ];
+ showRuleFindings("#legalReviewResult",{status:"review_required",findings:checks.map(x=>({rule_id:x[0],check:x[1],status:x[2]?"pass":"review",message:x[2]?"Information renseignée.":x[3]})),disclaimer:"Cette grille organise une revue documentaire ; elle ne détermine pas la validité ou l'applicabilité du texte."});
+});
 nav();render();
 
 $("#scenarioForm").addEventListener("submit",e=>{e.preventDefault();const shock=num($("#scenarioShock").value);if(!Number.isFinite(shock)||shock< -100||shock>300)return alert("La variation doit être comprise entre -100 % et +300 %.");const current=state.positions.reduce((a,p)=>a+p.qty*p.price,0),after=current*(1+shock/100),delta=after-current;$("#scenarioValue").textContent=money(after);$("#scenarioDelta").textContent=(delta>0?"+":"")+money(delta);$("#scenarioExplanation").textContent="Scénario purement mécanique : toutes les positions subissent la même variation de "+shock+" %. Il ignore les différences entre entreprises, les dividendes, frais, liquidité et réactions du marché."});
