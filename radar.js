@@ -61,23 +61,37 @@ function render(){
  emit("market.radar.updated",{companies:rows.length,news:state.news.length,source:state.market?.source_url||null});
 }
 async function load(){
- const status=$("#radarStatus");if(state.refreshing)return;state.refreshing=true;
+ const status=$("#radarStatus");
+ if(state.refreshing)return;
+ state.refreshing=true;
+ const task=async()=>{
+  try{
+   const responses=await Promise.all([
+    fetch("./data/market-latest.json?ts="+Date.now(),{cache:"no-store"}),
+    fetch("./data/news-latest.json?ts="+Date.now(),{cache:"no-store"}).catch(()=>null)
+   ]);
+   if(!responses[0].ok)throw Error("Instantané marché HTTP "+responses[0].status);
+   state.market=await responses[0].json();
+   const newsResponse=responses[1];
+   const newsData=newsResponse&&newsResponse.ok?await newsResponse.json():{items:[]};
+   state.news=Array.isArray(newsData.items)?newsData.items:[];
+   log("info","Instantanés marché et actualités chargés",{companies:state.market.items?.length||0,news:state.news.length});
+   render();
+   const homeCount=$("#homeMarketCount");
+   const count=Number(state.market.count)||state.market.items?.length||0;
+   if(homeCount)homeCount.textContent=count+" valeurs";
+  }catch(e){
+   if(status)status.textContent="Chargement impossible : "+String(e);
+   log("error","Échec du chargement du radar",{error:String(e)});
+  }finally{state.refreshing=false;}
+ };
  try{
-  const task=async()=>{const responses=await Promise.all([
-   fetch("./data/market-latest.json?ts="+Date.now(),{cache:"no-store"}),
-   fetch("./data/news-latest.json?ts="+Date.now(),{cache:"no-store"}).catch(()=>null)
-  ]);
-  if(!responses[0].ok)throw Error("Instantané marché HTTP "+responses[0].status);
-  state.market=await responses[0].json();
-  const newsResponse=responses[1];
-  const newsData=newsResponse&&newsResponse.ok?await newsResponse.json():{items:[]};
-  state.news=Array.isArray(newsData.items)?newsData.items:[];
-  log("info","Instantanés marché et actualités chargés",{companies:state.market.items?.length||0,news:state.news.length});
-  render();
-  const homeCount=$("#homeMarketCount");if(homeCount)homeCount.textContent=(state.market.count||items.length)+" valeurs";
- }catch(e){if(status)status.textContent="Chargement impossible : "+String(e);log("error","Échec du chargement du radar",{error:String(e)});}
- finally{state.refreshing=false;}};
- try{if(window.InvestorLabUTP?.run)await window.InvestorLabUTP.run("market-radar",task,{source:"scheduled-snapshot"});else await task();}catch(e){log("error","Orchestration UTP du radar interrompue",{error:String(e)});}
+  if(window.InvestorLabUTP?.run)await window.InvestorLabUTP.run("market-radar",task,{source:"scheduled-snapshot"});
+  else await task();
+ }catch(e){
+  state.refreshing=false;
+  log("error","Orchestration UTP du radar interrompue",{error:String(e)});
+ }
 }
 function readAssumptions(){
  const vals=["radarGrowthLow","radarGrowthBase","radarGrowthHigh"].map(id=>Number($("#"+id)?.value));
