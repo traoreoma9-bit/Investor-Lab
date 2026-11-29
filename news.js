@@ -50,7 +50,7 @@ async function loadScheduledSnapshot(){
   const stamp=data.retrieved_at||data.generated_at;
   status.textContent=(data.feeds_ok||0)+"/"+(data.feeds_checked||0)+" flux institutionnel(s) accessibles · "+items.length+" titres · collecte "+(stamp?new Date(stamp).toLocaleString("fr-FR",{timeZone:"UTC"})+" UTC":"date indisponible")+". Mise à jour planifiée par GitHub Actions.";
   if(data.errors?.length)status.textContent+=" Dernière erreur : "+data.errors.map(x=>x.error).join("; ");
-  window.InvestorLabUTP?.log("info","news-core","Snapshot institutionnel programmé chargé",{items:items.length,feeds_ok:data.feeds_ok||0});
+  window.InvestorLabUTP?.run("news-core",()=>({items:items.length,feeds_ok:data.feeds_ok||0}),{source:"scheduled-snapshot"});window.InvestorLabUTP?.emit("news.snapshot.loaded",{items:items.length,feeds_ok:data.feeds_ok||0,retrieved_at:stamp});const homeCount=document.getElementById("homeNewsCount"),homeStatus=document.getElementById("homeNewsStatus");if(homeCount)homeCount.textContent=String(items.length)+" titres";if(homeStatus)homeStatus.textContent=(data.feeds_ok||0)+"/"+(data.feeds_checked||0)+" flux · instantané institutionnel";
  }catch(err){status.textContent="Snapshot programmé indisponible : "+String(err)+". Le cache local ou l’actualisation API peut prendre le relais.";}
 }
 function renderItem(x){
