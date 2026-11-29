@@ -11,6 +11,8 @@ const files = [
   "manifest.webmanifest",
   "service-worker.js",
   "utp/runtime.js",
+  "update-manager.js",
+  "app-version.json",
   "CNAME",
 ];
 
