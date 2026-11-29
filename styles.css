@@ -108,3 +108,11 @@
 #radarNews{display:grid;gap:8px}
 #radarNews .news-item{margin:0}
 #radarRows td{vertical-align:top}
+
+
+/* Investor Lab 1.14 — update center */
+.update-card{border-color:var(--accent)}
+.update-card[hidden]{display:none}
+#updateStatus{overflow-wrap:anywhere}
+#updateNotes{padding-left:20px;line-height:1.6}
+#applyUpdateBtn[hidden]{display:none}
