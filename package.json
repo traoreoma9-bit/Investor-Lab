@@ -1,14 +1,14 @@
 {
   "name": "investor-lab",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
-  "description": "Application pédagogique mobile BRVM et UMOA",
+  "description": "Plateforme pédagogique d'intelligence économique et de marchés BRVM/UMOA",
   "scripts": {
     "build:web": "node scripts/prepare-web.mjs",
     "android:sync": "npx cap sync android",
     "test:python": "python -m unittest discover -s tests -v",
     "build:native": "gcc -std=c11 -O2 -fPIC -shared native/finance_core.c -o native/libinvestor_finance.so",
-    "test:all": "npm run test:python && node --check app.js && node --check engines.js && node --check news.js && node --check rank.js && node --check utp/runtime.js"
+    "test:all": "npm run test:python && node --check app.js && node --check engines.js && node --check news.js && node --check rank.js && node --check radar.js && node --check utp/runtime.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.1",
