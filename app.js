@@ -7,9 +7,9 @@ try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{stat
 const $=s=>document.querySelector(s);
 const money=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Number(n)||0)+" FCFA";
 const num=v=>Number(String(v).replace(",","."));
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(state));render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory();if(typeof renderResearch==="function")renderResearch();if(typeof renderDecision==="function")renderDecision()};
+const save=()=>{const persist=()=>localStorage.setItem(KEY,JSON.stringify(state));if(window.InvestorLabUTP?.run)window.InvestorLabUTP.run("data-store",persist,{reason:"state-save"});else persist();render();if(typeof renderIntelligenceHistory==="function")renderIntelligenceHistory();if(typeof renderResearch==="function")renderResearch();if(typeof renderDecision==="function")renderDecision();window.InvestorLabUTP?.emit("app.data.saved",{positions:state.positions.length,companies:state.companies.length,marketObservations:state.market.length})};
 function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==b.dataset.page)}))}
+function nav(){document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{const page=b.dataset.page;document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===page));document.querySelectorAll("main section").forEach(x=>x.hidden=x.id!==page);document.querySelector(".more-nav")?.removeAttribute("open");window.InvestorLabUTP?.run("navigation",()=>({page}),{page});window.InvestorLabUTP?.emit("app.page.changed",{page});window.dispatchEvent(new CustomEvent("investorlab:page",{detail:{page}}));window.scrollTo({top:0,behavior:"smooth"});}))}
 function observationQuality(item){
  const parsed=/^\d{4}-\d{2}-\d{2}$/.test(item.date||"")?new Date(item.date+"T00:00:00"):null;
  if(!parsed||Number.isNaN(parsed.getTime()))return {score:0,label:"Date invalide",age:null};
