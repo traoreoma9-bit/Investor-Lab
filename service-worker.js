@@ -1,5 +1,5 @@
-const CACHE="investor-lab-v26";
-const FILES=["./","./index.html","./styles.css","./app.js","./engines.js","./news.js","./rank.js","./radar.js","./manifest.webmanifest","./utp/runtime.js","./update-manager.js","./app-version.json","./data/news-latest.json","./data/market-latest.json"];
+const CACHE="investor-lab-v27";
+const FILES=["./","./index.html","./styles.css","./app.js","./engines.js","./news.js","./rank.js","./radar.js","./explorer.js","./manifest.webmanifest","./utp/runtime.js","./update-manager.js","./app-version.json","./data/news-latest.json","./data/market-latest.json"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("investor-lab-")&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener("fetch",event=>{

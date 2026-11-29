@@ -11,7 +11,7 @@ function log(level,module,message,details=null){
 function register(name,d={}){
  if(!/^[a-z][a-z0-9._-]{1,49}$/.test(name))throw Error("Nom de module UTP invalide.");
  const old=modules.get(name)||{};
- const m={name,version:d.version||old.version||"1.15.0",description:d.description||old.description||"Module de traitement",status:"ready",registeredAt:old.registeredAt||now(),lastRun:old.lastRun||null,runCount:old.runCount||0};
+ const m={name,version:d.version||old.version||"1.16.0",description:d.description||old.description||"Module de traitement",status:"ready",registeredAt:old.registeredAt||now(),lastRun:old.lastRun||null,runCount:old.runCount||0};
  modules.set(name,m);return m;
 }
 function on(topic,fn){if(typeof fn!=="function")throw TypeError("Gestionnaire invalide.");if(!listeners.has(topic))listeners.set(topic,new Set());listeners.get(topic).add(fn);return()=>listeners.get(topic)?.delete(fn)}

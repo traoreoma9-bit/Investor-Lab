@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const CURRENT_VERSION = "1.15.1";
+const CURRENT_VERSION = "1.16.0";
 const VERSION_URL = "https://raw.githubusercontent.com/traoreoma9-bit/Investor-Lab/main/app-version.json";
 const WEB_URL = "https://traoreoma9-bit.github.io/Investor-Lab/";
 const $ = (selector) => document.querySelector(selector);

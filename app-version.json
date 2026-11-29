@@ -1,16 +1,16 @@
 {
-  "app_version": "1.15.1",
-  "minimum_supported_version": "1.14.0",
+  "app_version": "1.16.0",
+  "minimum_supported_version": "1.15.1",
   "release_date": "2026-11-29",
   "channel": "stable",
   "web_url": "https://traoreoma9-bit.github.io/Investor-Lab/",
   "apk_url": "https://traoreoma9-bit.github.io/Investor-Lab/downloads/investor-lab.apk",
   "notes": [
-    "Navigation simplifiée : six espaces principaux, outils avancés regroupés.",
-    "Centre de pilotage avec surveillance des données et accès rapide.",
-    "UTP coordonne les tâches, sauvegardes, événements et diagnostics.",
-    "Téléchargement direct de l'APK depuis le site, y compris depuis l'application Android via le navigateur.",
-    "Mises à jour Web automatiques ; téléchargement de l'APK et confirmation d'installation pour les mises à jour Android."
+    "Nouvel espace Explorer réunissant recherche d'entreprises, actualités, fiches personnelles et portefeuille.",
+    "Fiches d'entreprise avec données d'instantané, ratios disponibles, source et actualités associées.",
+    "Recherche unifiée, filtres et accès direct au radar, aux analyses fondamentales, à la veille et aux marchés.",
+    "UTP orchestre le chargement des données et journalise les recherches et diagnostics.",
+    "Téléchargement APK direct depuis le site ; mises à jour Web et installation Android guidée."
   ],
   "native_update_policy": "Les mises à jour natives Android sont proposées par téléchargement direct de l'APK puis confirmation d'installation par Android."
 }

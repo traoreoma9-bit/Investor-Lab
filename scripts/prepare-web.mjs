@@ -8,6 +8,7 @@ const files = [
   "news.js",
   "rank.js",
   "radar.js",
+  "explorer.js",
   "manifest.webmanifest",
   "service-worker.js",
   "utp/runtime.js",
