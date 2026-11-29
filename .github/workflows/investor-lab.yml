@@ -75,9 +75,10 @@ jobs:
           node --check news.js
           node --check rank.js
           node --check radar.js
+          node --check update-manager.js
           node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
-          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8')); JSON.parse(require('fs').readFileSync('app-version.json','utf8'))"
 
       - name: Construire et vérifier le site
         run: |
@@ -85,6 +86,8 @@ jobs:
           test -s www/index.html
           test -s www/rank.js
           test -s www/radar.js
+          test -s www/update-manager.js
+          test -s www/app-version.json
           test -s www/data/market-latest.json
           test -s www/news.js
           test -s www/CNAME
@@ -168,6 +171,7 @@ jobs:
           node --check engines.js
           node --check news.js
           node --check rank.js
+          node --check update-manager.js
           node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
