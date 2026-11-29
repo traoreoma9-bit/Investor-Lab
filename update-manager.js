@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const CURRENT_VERSION = "1.14.0";
+const CURRENT_VERSION = "1.15.0";
 const VERSION_URL = "https://raw.githubusercontent.com/traoreoma9-bit/Investor-Lab/main/app-version.json";
 const WEB_URL = "https://traoreoma9-bit.github.io/Investor-Lab/";
 const $ = (selector) => document.querySelector(selector);
@@ -20,7 +20,7 @@ function showAvailable(info){
   notes.innerHTML=(Array.isArray(info.notes)?info.notes:[]).map(x=>"<li>"+String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</li>").join("");
   button.textContent=native()?"Ouvrir la version Web à jour":"Mettre à jour maintenant";
   button.onclick=async()=>{
-    if(native()){window.open(WEB_URL,"_blank","noopener");return;}
+    if(native()){const target=info.apk_url||WEB_URL;window.open(target,"_blank","noopener");status("Téléchargement de la nouvelle APK. Ouvre le fichier téléchargé puis confirme l'installation Android.");return;}
     status("Vérification et activation de la nouvelle version…");
     try{
       if("serviceWorker" in navigator){
@@ -42,7 +42,7 @@ async function check(){
     const newer=compare(info.app_version,CURRENT_VERSION)>0;
     if(newer){showAvailable(info);status("Mise à jour disponible.");}
     else{status("Application à jour · v"+CURRENT_VERSION);}
-    window.InvestorLabUTP?.register("update-manager",{version:CURRENT_VERSION,description:"Détection des versions et actualisation des ressources Web"});
+    window.InvestorLabUTP?.run("update-manager",()=>({current:CURRENT_VERSION,latest:info.app_version,available:newer,native:native()}),{operation:"version-check"});
     window.InvestorLabUTP?.emit("app.update.checked",{current:CURRENT_VERSION,latest:info.app_version,available:newer,native:native()});
   }catch(error){
     status("Vérification indisponible · utilisation de la version installée.");
