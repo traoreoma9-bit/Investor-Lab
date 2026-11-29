@@ -15,6 +15,7 @@ function showAvailable(info){
   const panel=$("#updatePanel"),title=$("#updateTitle"),notes=$("#updateNotes"),button=$("#applyUpdateBtn");
   if(!panel||!button)return;
   panel.hidden=false;
+  button.hidden=false;
   title.textContent="Version "+info.app_version+" disponible (version installée : "+CURRENT_VERSION+").";
   notes.innerHTML=(Array.isArray(info.notes)?info.notes:[]).map(x=>"<li>"+String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</li>").join("");
   button.textContent=native()?"Ouvrir la version Web à jour":"Mettre à jour maintenant";
