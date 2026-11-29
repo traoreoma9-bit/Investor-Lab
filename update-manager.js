@@ -1,0 +1,63 @@
+(() => {
+"use strict";
+const CURRENT_VERSION = "1.14.0";
+const VERSION_URL = "https://traoreoma9-bit.github.io/Investor-Lab/app-version.json";
+const WEB_URL = "https://traoreoma9-bit.github.io/Investor-Lab/";
+const $ = (selector) => document.querySelector(selector);
+const compare = (a,b) => {
+  const aa=String(a||"0").split(".").map(Number),bb=String(b||"0").split(".").map(Number);
+  for(let i=0;i<Math.max(aa.length,bb.length);i++){const x=aa[i]||0,y=bb[i]||0;if(x>y)return 1;if(x<y)return -1;}
+  return 0;
+};
+const native = () => Boolean(window.Capacitor?.isNativePlatform?.() || (window.Capacitor?.getPlatform && window.Capacitor.getPlatform()!=="web"));
+function status(message){const el=$("#updateStatus");if(el)el.textContent=message;}
+function showAvailable(info){
+  const panel=$("#updatePanel"),title=$("#updateTitle"),notes=$("#updateNotes"),button=$("#applyUpdateBtn");
+  if(!panel||!button)return;
+  panel.hidden=false;
+  title.textContent="Version "+info.app_version+" disponible (version installée : "+CURRENT_VERSION+").";
+  notes.innerHTML=(Array.isArray(info.notes)?info.notes:[]).map(x=>"<li>"+String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</li>").join("");
+  button.textContent=native()?"Ouvrir la version Web à jour":"Mettre à jour maintenant";
+  button.onclick=async()=>{
+    if(native()){window.open(WEB_URL,"_blank","noopener");return;}
+    status("Vérification et activation de la nouvelle version…");
+    try{
+      if("serviceWorker" in navigator){
+        const reg=await navigator.serviceWorker.getRegistration();
+        if(reg)await reg.update();
+        await new Promise(resolve=>setTimeout(resolve,1200));
+      }
+      status("Mise à jour appliquée. Rechargement…");
+      location.reload();
+    }catch(error){status("Mise à jour impossible pour le moment : "+String(error));}
+  };
+}
+async function check(){
+  try{
+    const response=await fetch(VERSION_URL+"?ts="+Date.now(),{cache:"no-store",mode:"cors"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const info=await response.json();
+    if(!info.app_version)throw new Error("Version distante absente");
+    const newer=compare(info.app_version,CURRENT_VERSION)>0;
+    if(newer){showAvailable(info);status("Mise à jour disponible.");}
+    else{status("Application à jour · v"+CURRENT_VERSION);}
+    window.InvestorLabUTP?.register("update-manager",{version:CURRENT_VERSION,description:"Détection des versions et actualisation des ressources Web"});
+    window.InvestorLabUTP?.emit("app.update.checked",{current:CURRENT_VERSION,latest:info.app_version,available:newer,native:native()});
+  }catch(error){
+    status("Vérification indisponible · utilisation de la version installée.");
+    window.InvestorLabUTP?.log("warn","update-manager","Vérification de mise à jour indisponible",{error:String(error)});
+  }
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  status("Vérification des mises à jour…");
+  $("#updateCheckBtn")?.addEventListener("click",check);
+  check();
+  if(!native() && "serviceWorker" in navigator){
+    navigator.serviceWorker.register("./service-worker.js").then(reg=>{
+      reg.update().catch(()=>{});
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{});});
+    }).catch(error=>window.InvestorLabUTP?.log("warn","update-manager","Service worker indisponible",{error:String(error)}));
+  }
+  setInterval(()=>{if(document.visibilityState==="visible")check();},30*60*1000);
+});
+})();
