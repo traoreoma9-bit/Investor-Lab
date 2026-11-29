@@ -51,7 +51,7 @@ jobs:
 
   web-build:
     name: Tester et préparer le site Web
-    needs: collect
+    needs: [collect, android]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -68,6 +68,12 @@ jobs:
       - name: Installer les dépendances
         run: npm install
 
+      - name: Récupérer l’APK Android compilée
+        uses: actions/download-artifact@v4
+        with:
+          name: investor-lab-android-debug
+          path: /tmp/investor-lab-apk
+
       - name: Valider les scripts JavaScript
         run: |
           node --check app.js
@@ -83,6 +89,9 @@ jobs:
       - name: Construire et vérifier le site
         run: |
           npm run build:web
+          mkdir -p www/downloads
+          cp /tmp/investor-lab-apk/app-debug.apk www/downloads/investor-lab.apk
+          test -s www/downloads/investor-lab.apk
           test -s www/index.html
           test -s www/rank.js
           test -s www/radar.js
@@ -120,7 +129,6 @@ jobs:
   android:
     name: Tester et construire l'APK Android
     needs: collect
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
