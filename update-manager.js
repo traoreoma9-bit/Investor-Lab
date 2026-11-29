@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const CURRENT_VERSION = "1.15.0";
+const CURRENT_VERSION = "1.15.1";
 const VERSION_URL = "https://raw.githubusercontent.com/traoreoma9-bit/Investor-Lab/main/app-version.json";
 const WEB_URL = "https://traoreoma9-bit.github.io/Investor-Lab/";
 const $ = (selector) => document.querySelector(selector);
@@ -20,7 +20,7 @@ function showAvailable(info){
   notes.innerHTML=(Array.isArray(info.notes)?info.notes:[]).map(x=>"<li>"+String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+"</li>").join("");
   button.textContent=native()?"Ouvrir la version Web à jour":"Mettre à jour maintenant";
   button.onclick=async()=>{
-    if(native()){const target=info.apk_url||WEB_URL;window.open(target,"_blank","noopener");status("Téléchargement de la nouvelle APK. Ouvre le fichier téléchargé puis confirme l'installation Android.");return;}
+    if(native()){const target=info.apk_url||WEB_URL;const plugin=window.Capacitor?.Plugins?.InvestorLabNative;if(plugin?.openUrl){try{await plugin.openUrl({url:target});status("Le navigateur Android a été ouvert pour télécharger la mise à jour. Ouvre ensuite le fichier APK et confirme l'installation.");return;}catch(error){status("Ouverture du navigateur impossible : "+String(error));return;}}window.open(target,"_blank","noopener");status("Téléchargement de la nouvelle APK. Ouvre le fichier téléchargé puis confirme l'installation Android.");return;}
     status("Vérification et activation de la nouvelle version…");
     try{
       if("serviceWorker" in navigator){
@@ -52,6 +52,7 @@ async function check(){
 document.addEventListener("DOMContentLoaded",()=>{
   status("Vérification des mises à jour…");
   $("#updateCheckBtn")?.addEventListener("click",check);
+  document.querySelector(".download-app")?.addEventListener("click",async event=>{if(!native())return;const plugin=window.Capacitor?.Plugins?.InvestorLabNative;if(!plugin?.openUrl)return;event.preventDefault();try{await plugin.openUrl({url:"https://traoreoma9-bit.github.io/Investor-Lab/downloads/investor-lab.apk"});}catch(error){status("Téléchargement impossible : "+String(error));}});
   check();
   if(!native() && "serviceWorker" in navigator){
     navigator.serviceWorker.register("./service-worker.js").then(reg=>{
