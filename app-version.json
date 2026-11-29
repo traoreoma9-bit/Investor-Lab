@@ -1,0 +1,13 @@
+{
+  "app_version": "1.14.0",
+  "minimum_supported_version": "1.13.0",
+  "release_date": "2026-11-29",
+  "channel": "stable",
+  "web_url": "https://traoreoma9-bit.github.io/Investor-Lab/",
+  "notes": [
+    "Mise à jour intégrée des ressources Web sans réinstaller l’APK.",
+    "Détection de version et état de mise à jour.",
+    "Conservation des données locales lors des mises à jour Web."
+  ],
+  "native_update_policy": "Les changements de code Android natif nécessitent toujours une nouvelle version APK."
+}
