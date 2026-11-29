@@ -1,10 +1,15 @@
 {
-  "generated_at": "2026-11-29T07:31:59.017343+00:00",
-  "retrieved_at": "2026-11-28T23:14:02.265882+00:00",
-  "last_attempt_at": "2026-11-29T07:31:59.017343+00:00",
+  "generated_at": "2026-11-29T09:28:23.093209+00:00",
+  "retrieved_at": "2026-11-29T09:28:23.093209+00:00",
+  "last_attempt_at": "2026-11-29T09:28:23.093209+00:00",
   "feeds_checked": 1,
-  "feeds_ok": 0,
-  "feeds": [],
+  "feeds_ok": 1,
+  "feeds": [
+    {
+      "title": "BCEAO",
+      "url": "https://www.bceao.int/rss.xml"
+    }
+  ],
   "items": [
     {
       "title": "Sélection d'un bureau de contrôle technique pour divers travaux immobiliers de l'Agence Principale de Bissau - Relance",
@@ -57,12 +62,7 @@
       "published_at": "2025-02-08T13:58:33+00:00"
     }
   ],
-  "errors": [
-    {
-      "feed_url": "https://www.bceao.int/rss.xml",
-      "error": "Réponse non XML/RSS."
-    }
-  ],
+  "errors": [],
   "source_note": "Flux RSS institutionnel BCEAO ; titres, dates et liens uniquement.",
   "content_policy": "Les articles complets ne sont pas téléchargés ni interprétés.",
   "market_data_status": "not_connected",
