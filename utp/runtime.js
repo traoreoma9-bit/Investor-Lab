@@ -1,102 +1,40 @@
 (() => {
-  "use strict";
-  const startedAt = new Date().toISOString();
-  const modules = new Map();
-  const listeners = new Map();
-  const logs = [];
-  const MAX_LOGS = 100;
-
-  function log(level, module, message, details = null) {
-    const entry = { at: new Date().toISOString(), level, module, message, details };
-    logs.push(entry);
-    if (logs.length > MAX_LOGS) logs.shift();
-    window.dispatchEvent(new CustomEvent("utp:log", { detail: entry }));
-    return entry;
-  }
-
-  function register(name, descriptor = {}) {
-    if (!/^[a-z][a-z0-9._-]{1,39}$/.test(name)) throw new Error("Nom de module UTP invalide.");
-    modules.set(name, {
-      name,
-      version: descriptor.version || "0.1.0",
-      description: descriptor.description || "Module sans description",
-      status: "ready",
-      registeredAt: new Date().toISOString()
-    });
-    log("info", name, "Module enregistré");
-    emit("module.registered", { name });
-    return modules.get(name);
-  }
-
-  function on(topic, handler) {
-    if (typeof handler !== "function") throw new TypeError("Le gestionnaire doit être une fonction.");
-    if (!listeners.has(topic)) listeners.set(topic, new Set());
-    listeners.get(topic).add(handler);
-    return () => listeners.get(topic)?.delete(handler);
-  }
-
-  function emit(topic, payload = {}) {
-    const event = { topic, payload, at: new Date().toISOString(), source: "investor-lab" };
-    for (const handler of listeners.get(topic) || []) {
-      try { handler(event); } catch (error) { log("error", "event-bus", String(error)); }
-    }
-    window.dispatchEvent(new CustomEvent("utp:event", { detail: event }));
-    return event;
-  }
-
-  function health() {
-    return {
-      name: "UTP / Investor Lab Runtime",
-      status: "operational",
-      startedAt,
-      uptimeSeconds: Math.max(0, Math.floor((Date.now() - Date.parse(startedAt)) / 1000)),
-      moduleCount: modules.size,
-      eventTopics: listeners.size,
-      modules: Array.from(modules.values()),
-      recentLogs: logs.slice(-12).reverse()
-    };
-  }
-
-  register("interface", { description: "Interface web et navigation" });
-  register("portfolio", { description: "Portefeuille virtuel et suivi des positions" });
-  register("research", { description: "Analyse fondamentale, veille et thèses" });
-  register("research-core", { description: "Dossiers documentés, provenance et éléments contradictoires" });
-  register("decision-core", { description: "Comparaison multi-critères, pondération transparente et contrôle des données manquantes" });
-  register("simulation-core", { description: "Simulation d’entreprise déterministe, hypothèses explicites et limites documentées" });
-  register("market-simulation", { description: "Modèle stylisé offre-demande, chocs et élasticités ; aucune cotation réelle" });
-  register("market-radar", { description: "Classement exploratoire BRVM Prestige, données publiques différées et rapprochement des actualités" });
-  register("valuation-scenarios", { description: "Scénarios de valeur conditionnels à hypothèses explicites, sans prévision garantie" });
-  register("company-intelligence", { description: "Ratios issus des données saisies, source non authentifiée" });
-  register("news-feed-engine", { description: "Lecture à la demande des titres RSS/Atom institutionnels via backend autorisé" });
-  register("economic-engine", { description: "Indice de stress macroéconomique déterministe fondé sur les hypothèses utilisateur" });
-  register("psychology-engine", { description: "Grille éducative de réflexion sur les biais, sans diagnostic clinique" });
-  register("strategy-engine", { description: "Analyse SWOT qualitative et pistes de revue stratégique" });
-  register("utp-supervisor", { description: "État du runtime navigateur, modules, événements et journaux locaux" });
-  register("multidisciplinary-intelligence", { description: "Analyse croisée finance, psychologie, commerce, technologie et sciences" });
-  register("knowledge-core", { description: "Base locale, provenance des sources et relations thématiques" });
-  register("knowledge-graph", { description: "Visualisation navigable des liens thématiques entre connaissances" });
-  register("data-quality", { description: "Contrôle de récence et présence des références" });
-  register("risk-engine", { description: "Concentration et simulations de portefeuille" });
-  register("calculators", { description: "Calculateurs pédagogiques" });
-  register("python-engine", { description: "Moteur Python facultatif via API locale ou distante sécurisée" });
-  register("c-finance-core", { description: "Bibliothèque C appelée par le moteur Python lorsqu'elle est compilée" });
-  register("android-bridge", { description: "Fonctions natives Android via Capacitor" });
-
-  window.InvestorLabUTP = Object.freeze({ register, on, emit, health, log });
-  document.addEventListener("DOMContentLoaded", () => {
-    const refresh = document.getElementById("utpRefresh");
-    const status = document.getElementById("utpStatus");
-    const moduleList = document.getElementById("utpModules");
-    const logList = document.getElementById("utpLogs");
-    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    function render() {
-      const snapshot = health();
-      if (status) status.textContent = snapshot.status === "operational" ? "Noyau actif · " + snapshot.moduleCount + " modules déclarés · " + snapshot.uptimeSeconds + " s" : "État indisponible";
-      if (moduleList) moduleList.innerHTML = snapshot.modules.map(m => '<li><b>' + escapeHtml(m.name) + '</b> — ' + escapeHtml(m.description) + ' <small>(' + escapeHtml(m.status) + ')</small></li>').join("");
-      if (logList) logList.innerHTML = snapshot.recentLogs.map(l => '<li><small>' + escapeHtml(new Date(l.at).toLocaleTimeString("fr-FR")) + '</small> · ' + escapeHtml(l.module) + ' — ' + escapeHtml(l.message) + '</li>').join("") || "<li>Aucun événement.</li>";
-    }
-    refresh?.addEventListener("click", () => { log("info", "supervisor", "Diagnostic manuel demandé"); render(); });
-    window.addEventListener("utp:log", render);
-    render();
-  });
+"use strict";
+const started=Date.now(),modules=new Map(),listeners=new Map(),logs=[],tasks=[];
+let activeTask=null,completedTasks=0,failedTasks=0;
+const now=()=>new Date().toISOString(),MAX=120;
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function log(level,module,message,details=null){
+ const item={at:now(),level,module,message,details};logs.push(item);if(logs.length>MAX)logs.shift();
+ window.dispatchEvent(new CustomEvent("utp:log",{detail:item}));renderHome();return item;
+}
+function register(name,d={}){
+ if(!/^[a-z][a-z0-9._-]{1,49}$/.test(name))throw Error("Nom de module UTP invalide.");
+ const old=modules.get(name)||{};
+ const m={name,version:d.version||old.version||"1.15.0",description:d.description||old.description||"Module de traitement",status:"ready",registeredAt:old.registeredAt||now(),lastRun:old.lastRun||null,runCount:old.runCount||0};
+ modules.set(name,m);return m;
+}
+function on(topic,fn){if(typeof fn!=="function")throw TypeError("Gestionnaire invalide.");if(!listeners.has(topic))listeners.set(topic,new Set());listeners.get(topic).add(fn);return()=>listeners.get(topic)?.delete(fn)}
+function emit(topic,payload={}){const e={topic,payload,at:now(),source:"investor-lab-utp"};for(const fn of listeners.get(topic)||[]){try{fn(e)}catch(err){log("error","event-bus","Erreur abonné "+topic,{error:String(err)})}}window.dispatchEvent(new CustomEvent("utp:event",{detail:e}));return e}
+function run(name,worker,payload={}){
+ const m=modules.get(name)||register(name,{description:"Tâche coordonnée par le noyau UTP"});
+ const start=Date.now(),task={id:"UTP-"+(tasks.length+1),name,status:"running",startedAt:now(),payload};activeTask=name;m.status="running";m.runCount++;m.lastRun=task.startedAt;tasks.unshift(task);if(tasks.length>30)tasks.pop();
+ log("info","orchestrator","Démarrage : "+name,{payload});
+ const finish=(status,result)=>{task.status=status;task.durationMs=Date.now()-start;task.finishedAt=now();activeTask=null;m.status=status==="success"?"ready":"warning";if(status==="success")completedTasks++;else failedTasks++;log(status==="success"?"info":"error",name,status==="success"?"Tâche terminée":"Tâche en échec",{durationMs:task.durationMs});emit("utp.task.completed",{name,status,durationMs:task.durationMs});return result};
+ try{const result=typeof worker==="function"?worker():worker;return result&&typeof result.then==="function"?result.then(v=>finish("success",v),e=>{finish("failed",null);throw e}):finish("success",result)}
+ catch(e){finish("failed",null);throw e}
+}
+function health(){const all=[...modules.values()],warnings=all.filter(m=>m.status==="warning").length;return{name:"UTP · coordination Investor Lab",status:warnings?"attention":"operational",startedAt:new Date(started).toISOString(),uptimeSeconds:Math.floor((Date.now()-started)/1000),moduleCount:all.length,eventTopics:listeners.size,completedTasks,failedTasks,activeTask,modules:all,recentLogs:logs.slice(-12).reverse(),recentTasks:tasks.slice(0,10)}}
+function renderHome(){const s=health(),status=document.getElementById("utpHomeStatus"),detail=document.getElementById("utpHomeDetail"),last=document.getElementById("utpHomeLast"),counts=document.getElementById("utpHomeTasks");if(status)status.textContent=s.status==="operational"?"Actif · "+s.moduleCount+" modules":"À vérifier · "+s.moduleCount+" modules";if(detail)detail.textContent=s.activeTask?"Traitement en cours : "+s.activeTask:"Coordination active · "+s.completedTasks+" tâches terminées · "+s.failedTasks+" erreurs.";if(last)last.textContent=s.recentLogs[0]?new Date(s.recentLogs[0].at).toLocaleTimeString("fr-FR"):"—";if(counts)counts.textContent=s.recentLogs[0]?s.recentLogs[0].module+" · "+s.recentLogs[0].message:"En attente d'activité."}
+function renderPanel(){const s=health(),status=document.getElementById("utpStatus"),list=document.getElementById("utpModules"),logList=document.getElementById("utpLogs");if(status)status.textContent=(s.status==="operational"?"Noyau opérationnel":"Attention requise")+" · "+s.moduleCount+" modules · "+s.completedTasks+" tâches · "+s.failedTasks+" erreurs";if(list)list.innerHTML=s.modules.map(m=>"<li><b>"+escapeHtml(m.name)+"</b> — "+escapeHtml(m.description)+" <small>("+escapeHtml(m.status)+" · "+m.runCount+" exécutions)</small></li>").join("");if(logList)logList.innerHTML=s.recentLogs.map(l=>"<li><small>"+escapeHtml(new Date(l.at).toLocaleTimeString("fr-FR"))+"</small> · <b>"+escapeHtml(l.module)+"</b> — "+escapeHtml(l.message)+"</li>").join("")||"<li>Aucun événement.</li>"}
+[
+["interface","Navigation et affichage"],["data-store","Sauvegarde locale et intégrité des données"],["portfolio","Portefeuille virtuel et positions"],["research-core","Dossiers de recherche et preuves contradictoires"],["decision-core","Comparaison multicritère"],["simulation-core","Simulation économique et financière"],["market-radar","Collecte et classement exploratoire des entreprises"],["news-core","Actualités institutionnelles et veille thématique"],["knowledge-core","Base de connaissances et provenance"],["company-intelligence","Ratios et données fondamentales"],["economic-engine","Analyse des hypothèses macroéconomiques"],["psychology-engine","Revue des biais de décision"],["strategy-engine","Analyse stratégique"],["risk-engine","Concentration et scénarios de portefeuille"],["update-manager","Contrôle des versions"],["android-bridge","Fonctions natives Android"]
+].forEach(([name,description])=>register(name,{description}));
+on("app.data.saved",e=>log("info","data-store","Données utilisateur sauvegardées",e.payload));
+on("market.radar.updated",e=>log("info","market-radar","Radar actualisé",e.payload));
+on("news.feed.refreshed",e=>log("info","news-core","Flux d'actualités actualisés",e.payload));
+on("news.snapshot.loaded",e=>log("info","news-core","Instantané institutionnel chargé",e.payload));
+on("app.page.changed",e=>{if(e.payload.page==="utp")renderPanel()});
+document.addEventListener("DOMContentLoaded",()=>{document.getElementById("utpRefresh")?.addEventListener("click",()=>run("utp-supervisor",()=>{renderPanel();return health()}));window.addEventListener("utp:log",()=>{renderHome();if(!document.getElementById("utp")?.hidden)renderPanel()});renderHome();renderPanel();run("startup-check",()=>({storage:!!window.localStorage,fetch:typeof fetch==="function",serviceWorker:"serviceWorker" in navigator}),{phase:"startup"})});
+window.InvestorLabUTP=Object.freeze({register,on,emit,health,log,run});
 })();
