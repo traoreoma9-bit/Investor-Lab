@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from backend.news_core import fetch_one_feed  # noqa: E402
+from backend.market_core import fetch_brvm_snapshot  # noqa: E402
 
 OUTPUT = ROOT / "data" / "news-latest.json"
+MARKET_OUTPUT = ROOT / "data" / "market-latest.json"
 FEEDS = [
     "https://www.bceao.int/rss.xml",
 ]
@@ -76,7 +78,28 @@ def main() -> None:
         ],
     }
     OUTPUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Collecte terminée : {len(published_items)} titres conservés, {len(feeds_ok)}/{len(FEEDS)} flux accessibles.")
+    market_previous = {}
+    if MARKET_OUTPUT.exists():
+        try:
+            market_previous = json.loads(MARKET_OUTPUT.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            market_previous = {}
+    try:
+        market_payload = fetch_brvm_snapshot()
+        market_payload["last_attempt_at"] = collected_at
+    except Exception as exc:
+        market_payload = market_previous if market_previous else {
+            "retrieved_at": None,
+            "source_url": "https://www.brvm.org/fr/liste-des-societes-prestige",
+            "source_name": "BRVM — Liste des sociétés BRVM Prestige",
+            "universe": "BRVM Prestige", "universe_is_complete": False,
+            "items": [], "count": 0, "status": "not_available",
+            "limitations": ["Collecte publique programmée ; aucun flux temps réel.", "Univers BRVM Prestige partiel."],
+        }
+        market_payload["last_attempt_at"] = collected_at
+        market_payload["last_error"] = str(exc)[:300]
+    MARKET_OUTPUT.write_text(json.dumps(market_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Collecte terminée : {len(published_items)} titres conservés, {len(feeds_ok)}/{len(FEEDS)} flux accessibles ; marché BRVM : {market_payload.get('count', 0)} valeur(s).")
     if errors:
         print("Erreurs : " + json.dumps(errors, ensure_ascii=False))
 
