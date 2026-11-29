@@ -116,3 +116,29 @@
 #updateStatus{overflow-wrap:anywhere}
 #updateNotes{padding-left:20px;line-height:1.6}
 #applyUpdateBtn[hidden]{display:none}
+
+/* Investor Lab 1.15 — interface simplifiée */
+nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px}
+.primary-nav{display:flex;gap:7px;flex:1;overflow-x:auto}
+.primary-nav .tab{font-size:13px;padding:10px 12px}
+.more-nav{position:relative;flex:0 0 auto}
+.more-nav summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);padding:10px 13px;border-radius:9px;font-size:13px}
+.more-nav summary::-webkit-details-marker{display:none}
+.more-nav[open] summary{border-color:var(--accent);color:var(--accent)}
+.more-nav-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:7px;padding:10px;width:min(92vw,430px);max-height:65vh;overflow:auto;background:#14232c;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 35px #0008}
+.more-nav-panel .tab{text-align:left;white-space:normal;font-size:12px}
+.home-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(125deg,#1b303b,#14232c);margin:16px 0}
+.home-hero h2{font-size:clamp(22px,4vw,30px);margin:8px 0}
+.home-hero p{max-width:570px;line-height:1.55}
+.download-app{display:flex;flex-direction:column;gap:6px;min-width:205px;padding:15px;border:1px solid var(--accent);border-radius:12px;background:#14343a;color:var(--text);text-decoration:none}
+.download-app b{font-size:14px}.download-app span{font-size:11px;color:var(--muted)}
+.home-section-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px}
+.home-section-title h3{margin:0}
+.home-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.home-action{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;min-height:126px;padding:15px;background:var(--panel);border:1px solid var(--line)}
+.home-action:hover{border-color:var(--accent)}
+.home-action-icon{font-size:23px;color:var(--accent);margin-bottom:8px}
+.home-action b{font-size:14px}.home-action small{font-size:12px;line-height:1.4;white-space:normal;margin-top:5px}
+.home-monitor .card{min-width:0}.home-monitor .metric{font-size:18px}
+.simple-steps{padding-left:20px}.simple-steps li{line-height:1.5}
+@media(max-width:620px){nav{align-items:stretch}.primary-nav{order:1;flex-basis:100%;width:100%}.more-nav{order:2;margin-left:auto}.more-nav-panel{grid-template-columns:1fr 1fr}.home-hero{align-items:stretch;flex-direction:column;padding:16px}.download-app{min-width:0}.home-section-title{align-items:flex-start;flex-direction:column}.home-action{min-height:112px}}
