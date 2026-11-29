@@ -74,6 +74,7 @@ jobs:
           node --check engines.js
           node --check news.js
           node --check rank.js
+          node --check radar.js
           node --check utp/runtime.js
           node --check scripts/prepare-web.mjs
           node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); JSON.parse(require('fs').readFileSync('capacitor.config.json','utf8'))"
@@ -83,6 +84,8 @@ jobs:
           npm run build:web
           test -s www/index.html
           test -s www/rank.js
+          test -s www/radar.js
+          test -s www/data/market-latest.json
           test -s www/news.js
           test -s www/CNAME
           test -f www/.nojekyll
