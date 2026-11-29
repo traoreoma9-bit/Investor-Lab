@@ -7,6 +7,7 @@ const files = [
   "engines.js",
   "news.js",
   "rank.js",
+  "radar.js",
   "manifest.webmanifest",
   "service-worker.js",
   "utp/runtime.js",
@@ -44,6 +45,22 @@ try {
   };
   await writeFile("www/data/news-latest.json", JSON.stringify(fallback, null, 2));
   console.warn("No scheduled news snapshot found; generated a safe empty fallback.");
+}
+
+
+try {
+  await access("data/market-latest.json");
+  await copyFile("data/market-latest.json", "www/data/market-latest.json");
+} catch {
+  const marketFallback = {
+    retrieved_at: null, source_url: "https://www.brvm.org/fr/liste-des-societes-prestige",
+    source_name: "BRVM — Liste des sociétés BRVM Prestige", universe: "BRVM Prestige",
+    universe_is_complete: false, items: [], count: 0, status: "not_available",
+    error: "Aucun instantané de marché collecté pour cette version.",
+    limitations: ["Aucune cotation inventée.", "L'univers BRVM Prestige est partiel.", "Collecte programmée requise."]
+  };
+  await writeFile("www/data/market-latest.json", JSON.stringify(marketFallback, null, 2));
+  console.warn("No BRVM market snapshot found; generated a safe empty fallback.");
 }
 
 await writeFile("www/.nojekyll", "");
