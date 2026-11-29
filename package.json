@@ -1,6 +1,6 @@
 {
   "name": "investor-lab",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "private": true,
   "description": "Plateforme pédagogique d'intelligence économique et de marchés BRVM/UMOA",
   "scripts": {
