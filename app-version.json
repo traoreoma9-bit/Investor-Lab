@@ -1,5 +1,5 @@
 {
-  "app_version": "1.15.0",
+  "app_version": "1.15.1",
   "minimum_supported_version": "1.14.0",
   "release_date": "2026-11-29",
   "channel": "stable",
@@ -9,7 +9,7 @@
     "Navigation simplifiée : six espaces principaux, outils avancés regroupés.",
     "Centre de pilotage avec surveillance des données et accès rapide.",
     "UTP coordonne les tâches, sauvegardes, événements et diagnostics.",
-    "Téléchargement direct de l'APK depuis le site.",
+    "Téléchargement direct de l'APK depuis le site, y compris depuis l'application Android via le navigateur.",
     "Mises à jour Web automatiques ; téléchargement de l'APK et confirmation d'installation pour les mises à jour Android."
   ],
   "native_update_policy": "Les mises à jour natives Android sont proposées par téléchargement direct de l'APK puis confirmation d'installation par Android."
