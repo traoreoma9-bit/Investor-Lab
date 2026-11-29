@@ -64,6 +64,8 @@
   register("decision-core", { description: "Comparaison multi-critères, pondération transparente et contrôle des données manquantes" });
   register("simulation-core", { description: "Simulation d’entreprise déterministe, hypothèses explicites et limites documentées" });
   register("market-simulation", { description: "Modèle stylisé offre-demande, chocs et élasticités ; aucune cotation réelle" });
+  register("market-radar", { description: "Classement exploratoire BRVM Prestige, données publiques différées et rapprochement des actualités" });
+  register("valuation-scenarios", { description: "Scénarios de valeur conditionnels à hypothèses explicites, sans prévision garantie" });
   register("company-intelligence", { description: "Ratios issus des données saisies, source non authentifiée" });
   register("news-feed-engine", { description: "Lecture à la demande des titres RSS/Atom institutionnels via backend autorisé" });
   register("economic-engine", { description: "Indice de stress macroéconomique déterministe fondé sur les hypothèses utilisateur" });
