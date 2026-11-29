@@ -63,7 +63,7 @@ function render(){
 async function load(){
  const status=$("#radarStatus");if(state.refreshing)return;state.refreshing=true;
  try{
-  const responses=await Promise.all([
+  const task=async()=>{const responses=await Promise.all([
    fetch("./data/market-latest.json?ts="+Date.now(),{cache:"no-store"}),
    fetch("./data/news-latest.json?ts="+Date.now(),{cache:"no-store"}).catch(()=>null)
   ]);
@@ -74,8 +74,10 @@ async function load(){
   state.news=Array.isArray(newsData.items)?newsData.items:[];
   log("info","Instantanés marché et actualités chargés",{companies:state.market.items?.length||0,news:state.news.length});
   render();
+  const homeCount=$("#homeMarketCount");if(homeCount)homeCount.textContent=(state.market.count||items.length)+" valeurs";
  }catch(e){if(status)status.textContent="Chargement impossible : "+String(e);log("error","Échec du chargement du radar",{error:String(e)});}
- finally{state.refreshing=false;}
+ finally{state.refreshing=false;}};
+ try{if(window.InvestorLabUTP?.run)await window.InvestorLabUTP.run("market-radar",task,{source:"scheduled-snapshot"});else await task();}catch(e){log("error","Orchestration UTP du radar interrompue",{error:String(e)});}
 }
 function readAssumptions(){
  const vals=["radarGrowthLow","radarGrowthBase","radarGrowthHigh"].map(id=>Number($("#"+id)?.value));
