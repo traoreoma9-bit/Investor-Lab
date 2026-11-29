@@ -2,6 +2,7 @@ package com.investorlab.app;
 
 import android.content.Intent;
 import android.os.Build;
+import android.net.Uri;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -38,4 +39,28 @@ public class InvestorLabNativePlugin extends Plugin {
             call.reject("Impossible d'ouvrir le partage Android.", error);
         }
     }
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String rawUrl = call.getString("url");
+        if (rawUrl == null || rawUrl.length() > 2048) {
+            call.reject("Adresse invalide.");
+            return;
+        }
+        try {
+            Uri uri = Uri.parse(rawUrl);
+            if (!"https".equalsIgnoreCase(uri.getScheme())
+                    || !"traoreoma9-bit.github.io".equalsIgnoreCase(uri.getHost())
+                    || uri.getPath() == null
+                    || !uri.getPath().startsWith("/Investor-Lab/")) {
+                call.reject("Seules les pages HTTPS officielles d'Investor Lab sont autorisées.");
+                return;
+            }
+            Intent view = new Intent(Intent.ACTION_VIEW, uri);
+            getActivity().startActivity(view);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Impossible d'ouvrir le lien dans le navigateur Android.", error);
+        }
+    }
+
 }
