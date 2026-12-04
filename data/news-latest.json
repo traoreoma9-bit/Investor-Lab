@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-04T07:57:57.932741+00:00",
-  "retrieved_at": "2026-12-04T07:57:57.932741+00:00",
-  "last_attempt_at": "2026-12-04T07:57:57.932741+00:00",
+  "generated_at": "2026-12-04T20:54:18.983692+00:00",
+  "retrieved_at": "2026-12-04T20:54:18.983692+00:00",
+  "last_attempt_at": "2026-12-04T20:54:18.983692+00:00",
   "feeds_checked": 1,
   "feeds_ok": 1,
   "feeds": [
@@ -12,14 +12,14 @@
   ],
   "items": [
     {
-      "title": "Appel à candidatures pour le Programme de stages de la BCEAO",
-      "url": "https://www.bceao.int/fr/documents/appel-candidatures-pour-le-programme-de-stages-de-la-bceao-1",
-      "published_at": "2026-12-03T20:08:03+00:00"
+      "title": "Avis d’appel d’offres de l’adjudication n°49/H/2026 du 7 décembre 2026",
+      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-de-ladjudication-ndeg49h2026-du-7-decembre-2026",
+      "published_at": "2026-12-04T19:49:20+00:00"
     },
     {
-      "title": "Liste actualisée des API Business PI-SPI homologuées par la BCEAO au 1er décembre 2026",
-      "url": "https://www.bceao.int/fr/communique-presse/liste-actualisee-des-api-business-pi-spi-homologuees-par-la-bceao-au-1-12-2026",
-      "published_at": "2026-12-03T17:23:23+00:00"
+      "title": "Bulletin mensuel des statistiques - Octobre 2026",
+      "url": "https://www.bceao.int/fr/publications/bulletin-mensuel-des-statistiques-octobre-2026",
+      "published_at": "2026-12-04T19:39:36+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
