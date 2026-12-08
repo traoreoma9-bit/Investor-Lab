@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-07T08:20:07.474663+00:00",
+  "retrieved_at": "2026-12-08T02:05:17.169340+00:00",
   "source_url": "https://www.brvm.org/fr/liste-des-societes-prestige",
   "source_name": "BRVM — Liste des sociétés BRVM Prestige",
   "universe": "BRVM Prestige",
@@ -17,65 +17,65 @@
     {
       "symbol": "ONTBF",
       "company": "ONATEL BURKINA FASO",
-      "price_fcfa": 2880.0,
-      "daily_change_pct": 0.0,
+      "price_fcfa": 2885.0,
+      "daily_change_pct": 0.17,
       "ytd_change_pct": 0.16,
-      "pe_ratio": 13.49,
-      "market_cap_fcfa": 195840000000.0
+      "pe_ratio": 13.51,
+      "market_cap_fcfa": 196180000000.0
     },
     {
       "symbol": "PALC",
       "company": "PALM COTE D'IVOIRE",
-      "price_fcfa": 7400.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": -0.09,
-      "pe_ratio": 7.38,
-      "market_cap_fcfa": 114398938400.0
+      "price_fcfa": 7500.0,
+      "daily_change_pct": 1.35,
+      "ytd_change_pct": -0.07,
+      "pe_ratio": 7.48,
+      "market_cap_fcfa": 115944870000.0
     },
     {
       "symbol": "SGBC",
       "company": "SOCIETE GENERALE COTE D'IVOIRE",
-      "price_fcfa": 37370.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.25,
-      "pe_ratio": 11.47,
-      "market_cap_fcfa": 1162622180700.0
+      "price_fcfa": 37075.0,
+      "daily_change_pct": -0.79,
+      "ytd_change_pct": 0.24,
+      "pe_ratio": 11.38,
+      "market_cap_fcfa": 1153444403250.0
     },
     {
       "symbol": "SMBC",
       "company": "SMB COTE D'IVOIRE",
-      "price_fcfa": 17500.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.84,
-      "pe_ratio": 10.43,
-      "market_cap_fcfa": 136416000000.0
+      "price_fcfa": 18000.0,
+      "daily_change_pct": 2.86,
+      "ytd_change_pct": 0.89,
+      "pe_ratio": 10.73,
+      "market_cap_fcfa": 140313600000.0
     },
     {
       "symbol": "SNTS",
       "company": "SONATEL SENEGAL",
-      "price_fcfa": 4100.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.57,
-      "pe_ratio": 9.91,
-      "market_cap_fcfa": 4100000000000.0
+      "price_fcfa": 4000.0,
+      "daily_change_pct": -2.44,
+      "ytd_change_pct": 0.53,
+      "pe_ratio": 9.67,
+      "market_cap_fcfa": 4000000000000.0
     },
     {
       "symbol": "SPHC",
       "company": "SAPH COTE D'IVOIRE",
-      "price_fcfa": 7770.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": -0.02,
-      "pe_ratio": 7.95,
-      "market_cap_fcfa": 198585698850.0
+      "price_fcfa": 7650.0,
+      "daily_change_pct": -1.54,
+      "ytd_change_pct": -0.03,
+      "pe_ratio": 7.83,
+      "market_cap_fcfa": 195518738250.0
     },
     {
       "symbol": "TTLC",
       "company": "TOTALENERGIES MARKETING COTE D'IVOIRE",
-      "price_fcfa": 2900.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.24,
-      "pe_ratio": 20.09,
-      "market_cap_fcfa": 182588640000.0
+      "price_fcfa": 2850.0,
+      "daily_change_pct": -1.72,
+      "ytd_change_pct": 0.22,
+      "pe_ratio": 19.75,
+      "market_cap_fcfa": 179440560000.0
     },
     {
       "symbol": "TTLS",
@@ -89,11 +89,11 @@
     {
       "symbol": "SIBC",
       "company": "SOCIETE IVOIRIENNE DE BANQUE COTE D'IVOIRE",
-      "price_fcfa": 7550.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.31,
-      "pe_ratio": 13.58,
-      "market_cap_fcfa": 755000000000.0
+      "price_fcfa": 7500.0,
+      "daily_change_pct": -0.66,
+      "ytd_change_pct": 0.3,
+      "pe_ratio": 13.49,
+      "market_cap_fcfa": 750000000000.0
     },
     {
       "symbol": "ECOC",
@@ -107,11 +107,11 @@
     {
       "symbol": "ORAC",
       "company": "ORANGE COTE D'IVOIRE",
-      "price_fcfa": 19350.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.36,
-      "pe_ratio": 17.37,
-      "market_cap_fcfa": 2915181022500.0
+      "price_fcfa": 19600.0,
+      "daily_change_pct": 1.29,
+      "ytd_change_pct": 0.38,
+      "pe_ratio": 17.6,
+      "market_cap_fcfa": 2952844860000.0
     }
   ],
   "count": 12,
@@ -122,5 +122,5 @@
     "Les données de marché ne remplacent pas les rapports financiers des émetteurs.",
     "Les données manquantes restent nulles ; aucun cours ou ratio n'est estimé."
   ],
-  "last_attempt_at": "2026-12-07T08:20:05.269091+00:00"
+  "last_attempt_at": "2026-12-08T02:05:14.715614+00:00"
 }

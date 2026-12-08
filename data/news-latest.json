@@ -1,20 +1,25 @@
 {
-  "generated_at": "2026-12-07T08:20:05.269091+00:00",
-  "retrieved_at": "2026-12-05T20:33:24.297390+00:00",
-  "last_attempt_at": "2026-12-07T08:20:05.269091+00:00",
+  "generated_at": "2026-12-08T02:05:14.715614+00:00",
+  "retrieved_at": "2026-12-08T02:05:14.715614+00:00",
+  "last_attempt_at": "2026-12-08T02:05:14.715614+00:00",
   "feeds_checked": 1,
-  "feeds_ok": 0,
-  "feeds": [],
+  "feeds_ok": 1,
+  "feeds": [
+    {
+      "title": "BCEAO",
+      "url": "https://www.bceao.int/rss.xml"
+    }
+  ],
   "items": [
     {
-      "title": "Avis d’appel d’offres de l’adjudication n°49/H/2026 du 7 décembre 2026",
-      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-de-ladjudication-ndeg49h2026-du-7-decembre-2026",
-      "published_at": "2026-12-04T19:49:20+00:00"
+      "title": "Reprise du câblage fibre optique des immeubles fonctionnels du Siège",
+      "url": "https://www.bceao.int/fr/appels-offres/reprise-du-cablage-fibre-optique-des-immeubles-fonctionnels-du-siege",
+      "published_at": "2026-12-07T09:16:18+00:00"
     },
     {
-      "title": "Bulletin mensuel des statistiques - Octobre 2026",
-      "url": "https://www.bceao.int/fr/publications/bulletin-mensuel-des-statistiques-octobre-2026",
-      "published_at": "2026-12-04T19:39:36+00:00"
+      "title": "Recrutement d'un cabinet pour la réalisation d'une mission d'audit des outils informatiques de supervision utilisés par le Secrétariat Général de la Commission Bancaire (SGCB) et d'Assistance à la Modernisation de son Système d'Information",
+      "url": "https://www.bceao.int/fr/appels-offres/recrutement-dun-cabinet-pour-la-realisation-dune-mission-daudit-des-outils",
+      "published_at": "2026-12-06T13:26:20+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
@@ -57,12 +62,7 @@
       "published_at": "2025-02-08T13:58:33+00:00"
     }
   ],
-  "errors": [
-    {
-      "feed_url": "https://www.bceao.int/rss.xml",
-      "error": "Réponse non XML/RSS."
-    }
-  ],
+  "errors": [],
   "source_note": "Flux RSS institutionnel BCEAO ; titres, dates et liens uniquement.",
   "content_policy": "Les articles complets ne sont pas téléchargés ni interprétés.",
   "market_data_status": "not_connected",
