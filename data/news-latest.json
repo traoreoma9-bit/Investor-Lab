@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-10T03:09:34.863080+00:00",
-  "retrieved_at": "2026-12-10T03:09:34.863080+00:00",
-  "last_attempt_at": "2026-12-10T03:09:34.863080+00:00",
+  "generated_at": "2026-12-10T22:51:22.335365+00:00",
+  "retrieved_at": "2026-12-10T22:51:22.335365+00:00",
+  "last_attempt_at": "2026-12-10T22:51:22.335365+00:00",
   "feeds_checked": 1,
   "feeds_ok": 1,
   "feeds": [
@@ -12,14 +12,14 @@
   ],
   "items": [
     {
+      "title": "Sélection d’une entreprise spécialisée pour les travaux de rénovation des façades de l’immeuble Tour du Siège",
+      "url": "https://www.bceao.int/fr/appels-offres/selection-dune-entreprise-specialisee-pour-les-travaux-de-renovation-des-facades-de",
+      "published_at": "2026-12-09T16:00:00+00:00"
+    },
+    {
       "title": "Annuaire des banques et établissements financiers de l'UMOA - 2025",
       "url": "https://www.bceao.int/fr/publications/annuaire-des-banques-et-etablissements-financiers-de-lumoa-2025",
       "published_at": "2026-12-09T10:48:38+00:00"
-    },
-    {
-      "title": "Travaux de réaménagement des locaux du 10ᵉ étage de l'Agence Principale de la BCEAO à Niamey",
-      "url": "https://www.bceao.int/fr/appels-offres/travaux-de-reamenagement-des-locaux-du-10-etage-de-lagence-principale-de-la-bceao",
-      "published_at": "2026-12-08T08:29:10+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
