@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-10T22:51:24.791292+00:00",
+  "retrieved_at": "2026-12-11T15:13:00.820179+00:00",
   "source_url": "https://www.brvm.org/fr/liste-des-societes-prestige",
   "source_name": "BRVM — Liste des sociétés BRVM Prestige",
   "universe": "BRVM Prestige",
@@ -8,29 +8,29 @@
     {
       "symbol": "NTLC",
       "company": "NESTLE COTE D'IVOIRE",
-      "price_fcfa": 12150.0,
-      "daily_change_pct": -4.33,
+      "price_fcfa": 12005.0,
+      "daily_change_pct": -1.19,
       "ytd_change_pct": 0.14,
       "pe_ratio": 14.55,
-      "market_cap_fcfa": 268155360000.0
+      "market_cap_fcfa": 264955152000.0
     },
     {
       "symbol": "ONTBF",
       "company": "ONATEL BURKINA FASO",
-      "price_fcfa": 2875.0,
-      "daily_change_pct": 0.0,
+      "price_fcfa": 2895.0,
+      "daily_change_pct": 0.7,
       "ytd_change_pct": 0.16,
       "pe_ratio": 13.47,
-      "market_cap_fcfa": 195500000000.0
+      "market_cap_fcfa": 196860000000.0
     },
     {
       "symbol": "PALC",
       "company": "PALM COTE D'IVOIRE",
-      "price_fcfa": 7310.0,
-      "daily_change_pct": -2.53,
+      "price_fcfa": 7590.0,
+      "daily_change_pct": 3.83,
       "ytd_change_pct": -0.1,
       "pe_ratio": 7.29,
-      "market_cap_fcfa": 113007599960.0
+      "market_cap_fcfa": 117336208440.0
     },
     {
       "symbol": "SGBC",
@@ -44,38 +44,38 @@
     {
       "symbol": "SMBC",
       "company": "SMB COTE D'IVOIRE",
-      "price_fcfa": 17800.0,
-      "daily_change_pct": 0.0,
+      "price_fcfa": 17550.0,
+      "daily_change_pct": -1.4,
       "ytd_change_pct": 0.87,
       "pe_ratio": 10.61,
-      "market_cap_fcfa": 138754560000.0
+      "market_cap_fcfa": 136805760000.0
     },
     {
       "symbol": "SNTS",
       "company": "SONATEL SENEGAL",
-      "price_fcfa": 3905.0,
-      "daily_change_pct": -2.13,
+      "price_fcfa": 3900.0,
+      "daily_change_pct": -0.13,
       "ytd_change_pct": 0.5,
       "pe_ratio": 9.44,
-      "market_cap_fcfa": 3905000000000.0
+      "market_cap_fcfa": 3900000000000.0
     },
     {
       "symbol": "SPHC",
       "company": "SAPH COTE D'IVOIRE",
-      "price_fcfa": 7500.0,
-      "daily_change_pct": -1.96,
+      "price_fcfa": 7400.0,
+      "daily_change_pct": -1.33,
       "ytd_change_pct": -0.05,
       "pe_ratio": 7.68,
-      "market_cap_fcfa": 191685037500.0
+      "market_cap_fcfa": 189129237000.0
     },
     {
       "symbol": "TTLC",
       "company": "TOTALENERGIES MARKETING COTE D'IVOIRE",
-      "price_fcfa": 2850.0,
-      "daily_change_pct": -1.72,
+      "price_fcfa": 2875.0,
+      "daily_change_pct": 0.88,
       "ytd_change_pct": 0.22,
       "pe_ratio": 19.75,
-      "market_cap_fcfa": 179440560000.0
+      "market_cap_fcfa": 181014600000.0
     },
     {
       "symbol": "TTLS",
@@ -90,7 +90,7 @@
       "symbol": "SIBC",
       "company": "SOCIETE IVOIRIENNE DE BANQUE COTE D'IVOIRE",
       "price_fcfa": 7595.0,
-      "daily_change_pct": 1.95,
+      "daily_change_pct": 0.0,
       "ytd_change_pct": 0.32,
       "pe_ratio": 13.66,
       "market_cap_fcfa": 759500000000.0
@@ -98,20 +98,20 @@
     {
       "symbol": "ECOC",
       "company": "ECOBANK COTE D'IVOIRE",
-      "price_fcfa": 13820.0,
-      "daily_change_pct": 0.88,
+      "price_fcfa": 14000.0,
+      "daily_change_pct": 1.3,
       "ytd_change_pct": -0.14,
       "pe_ratio": 11.98,
-      "market_cap_fcfa": 760799292000.0
+      "market_cap_fcfa": 770708400000.0
     },
     {
       "symbol": "ORAC",
       "company": "ORANGE COTE D'IVOIRE",
-      "price_fcfa": 19700.0,
-      "daily_change_pct": -1.5,
+      "price_fcfa": 19195.0,
+      "daily_change_pct": -2.56,
       "ytd_change_pct": 0.38,
       "pe_ratio": 17.69,
-      "market_cap_fcfa": 2967910395000.0
+      "market_cap_fcfa": 2891829443250.0
     }
   ],
   "count": 12,
@@ -122,5 +122,5 @@
     "Les données de marché ne remplacent pas les rapports financiers des émetteurs.",
     "Les données manquantes restent nulles ; aucun cours ou ratio n'est estimé."
   ],
-  "last_attempt_at": "2026-12-10T22:51:22.335365+00:00"
+  "last_attempt_at": "2026-12-11T15:12:58.294251+00:00"
 }
