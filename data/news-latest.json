@@ -1,20 +1,25 @@
 {
-  "generated_at": "2026-12-13T21:43:31.720400+00:00",
-  "retrieved_at": "2026-12-13T04:31:47.396131+00:00",
-  "last_attempt_at": "2026-12-13T21:43:31.720400+00:00",
+  "generated_at": "2026-12-14T14:13:56.063391+00:00",
+  "retrieved_at": "2026-12-14T14:13:56.063391+00:00",
+  "last_attempt_at": "2026-12-14T14:13:56.063391+00:00",
   "feeds_checked": 1,
-  "feeds_ok": 0,
-  "feeds": [],
+  "feeds_ok": 1,
+  "feeds": [
+    {
+      "title": "BCEAO",
+      "url": "https://www.bceao.int/rss.xml"
+    }
+  ],
   "items": [
     {
-      "title": "Avis d’appel d’offres de l’adjudication n°50/H/2026 du 14 décembre 2026",
-      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-de-ladjudication-ndeg50h2026-du-14-decembre-2026",
-      "published_at": "2026-12-11T17:37:38+00:00"
+      "title": "Fourniture et installation d'équipements informatiques dans les Agences Auxiliaires de Maradi et Zinder au Niger",
+      "url": "https://www.bceao.int/fr/appels-offres/fourniture-et-installation-dequipements-informatiques-dans-les-agences-auxiliaires-de",
+      "published_at": "2026-12-14T11:00:00+00:00"
     },
     {
-      "title": "Sélection d’une entreprise spécialisée pour les travaux de rénovation des façades de l’immeuble Tour du Siège",
-      "url": "https://www.bceao.int/fr/appels-offres/selection-dune-entreprise-specialisee-pour-les-travaux-de-renovation-des-facades-de",
-      "published_at": "2026-12-09T16:00:00+00:00"
+      "title": "Bulletin trimestriel des statistiques - Septembre 2026",
+      "url": "https://www.bceao.int/fr/publications/bulletin-trimestriel-des-statistiques-septembre-2026",
+      "published_at": "2026-12-14T10:14:45+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
@@ -57,12 +62,7 @@
       "published_at": "2025-02-08T13:58:33+00:00"
     }
   ],
-  "errors": [
-    {
-      "feed_url": "https://www.bceao.int/rss.xml",
-      "error": "Réponse non XML/RSS."
-    }
-  ],
+  "errors": [],
   "source_note": "Flux RSS institutionnel BCEAO ; titres, dates et liens uniquement.",
   "content_policy": "Les articles complets ne sont pas téléchargés ni interprétés.",
   "market_data_status": "not_connected",

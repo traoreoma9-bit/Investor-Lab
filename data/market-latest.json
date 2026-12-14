@@ -122,5 +122,6 @@
     "Les données de marché ne remplacent pas les rapports financiers des émetteurs.",
     "Les données manquantes restent nulles ; aucun cours ou ratio n'est estimé."
   ],
-  "last_attempt_at": "2026-12-13T21:43:31.720400+00:00"
+  "last_attempt_at": "2026-12-14T14:13:56.063391+00:00",
+  "last_error": "Tableau BRVM Prestige non reconnu ; aucun cours n'a été inventé."
 }
