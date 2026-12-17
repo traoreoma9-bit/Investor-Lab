@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-16T21:07:12.264160+00:00",
+  "retrieved_at": "2026-12-17T05:56:35.424327+00:00",
   "source_url": "https://www.brvm.org/fr/liste-des-societes-prestige",
   "source_name": "BRVM — Liste des sociétés BRVM Prestige",
   "universe": "BRVM Prestige",
@@ -122,5 +122,5 @@
     "Les données de marché ne remplacent pas les rapports financiers des émetteurs.",
     "Les données manquantes restent nulles ; aucun cours ou ratio n'est estimé."
   ],
-  "last_attempt_at": "2026-12-16T21:07:09.835122+00:00"
+  "last_attempt_at": "2026-12-17T05:56:33.162686+00:00"
 }
