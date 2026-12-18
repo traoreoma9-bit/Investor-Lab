@@ -1,20 +1,25 @@
 {
-  "generated_at": "2026-12-18T05:28:07.066100+00:00",
-  "retrieved_at": "2026-12-17T22:08:21.010721+00:00",
-  "last_attempt_at": "2026-12-18T05:28:07.066100+00:00",
+  "generated_at": "2026-12-18T12:51:17.607655+00:00",
+  "retrieved_at": "2026-12-18T12:51:17.607655+00:00",
+  "last_attempt_at": "2026-12-18T12:51:17.607655+00:00",
   "feeds_checked": 1,
-  "feeds_ok": 0,
-  "feeds": [],
+  "feeds_ok": 1,
+  "feeds": [
+    {
+      "title": "BCEAO",
+      "url": "https://www.bceao.int/rss.xml"
+    }
+  ],
   "items": [
     {
-      "title": "Rapport sur la politique monétaire dans l’UMOA - Décembre 2026",
-      "url": "https://www.bceao.int/fr/publications/rapport-sur-la-politique-monetaire-dans-lumoa-decembre-2026",
-      "published_at": "2026-12-16T15:10:36+00:00"
+      "title": "Avis d’appel d’offres des adjudications n°51/H/2026, 13/M/2026 et 13/OdR/2026 du 21 décembre 2026",
+      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-des-adjudications-ndeg51h2026-13m2026-et-13odr2026-du-21-decembre",
+      "published_at": "2026-12-18T09:47:27+00:00"
     },
     {
-      "title": "Sélection d'un prestataire pour la migration de la solution d'optimisation des impressions HPAC et la souscription à un contrat de maintenance et de support",
-      "url": "https://www.bceao.int/fr/appels-offres/selection-dun-prestataire-pour-la-migration-de-la-solution-doptimisation-des",
-      "published_at": "2026-12-15T11:19:19+00:00"
+      "title": "Ameublement et décoration des Agences Auxiliaires de Maradi et Zinder",
+      "url": "https://www.bceao.int/fr/appels-offres/ameublement-et-decoration-des-agences-auxiliaires-de-maradi-et-zinder",
+      "published_at": "2026-12-18T08:29:49+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
@@ -57,12 +62,7 @@
       "published_at": "2025-02-08T13:58:33+00:00"
     }
   ],
-  "errors": [
-    {
-      "feed_url": "https://www.bceao.int/rss.xml",
-      "error": "Réponse non XML/RSS."
-    }
-  ],
+  "errors": [],
   "source_note": "Flux RSS institutionnel BCEAO ; titres, dates et liens uniquement.",
   "content_policy": "Les articles complets ne sont pas téléchargés ni interprétés.",
   "market_data_status": "not_connected",
