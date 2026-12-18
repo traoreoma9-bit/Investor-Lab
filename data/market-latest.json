@@ -1,5 +1,5 @@
 {
-  "retrieved_at": "2026-12-18T12:51:20.224120+00:00",
+  "retrieved_at": "2026-12-18T22:01:58.568426+00:00",
   "source_url": "https://www.brvm.org/fr/liste-des-societes-prestige",
   "source_name": "BRVM — Liste des sociétés BRVM Prestige",
   "universe": "BRVM Prestige",
@@ -8,83 +8,83 @@
     {
       "symbol": "NTLC",
       "company": "NESTLE COTE D'IVOIRE",
-      "price_fcfa": 11490.0,
-      "daily_change_pct": 3.05,
+      "price_fcfa": 11150.0,
+      "daily_change_pct": 0.0,
       "ytd_change_pct": 0.05,
       "pe_ratio": 13.35,
-      "market_cap_fcfa": 253588896000.0
+      "market_cap_fcfa": 246084960000.0
     },
     {
       "symbol": "ONTBF",
       "company": "ONATEL BURKINA FASO",
-      "price_fcfa": 2755.0,
-      "daily_change_pct": 6.78,
-      "ytd_change_pct": 0.04,
-      "pe_ratio": 12.08,
-      "market_cap_fcfa": 187340000000.0
+      "price_fcfa": 2765.0,
+      "daily_change_pct": 7.17,
+      "ytd_change_pct": 0.11,
+      "pe_ratio": 12.95,
+      "market_cap_fcfa": 188020000000.0
     },
     {
       "symbol": "PALC",
       "company": "PALM COTE D'IVOIRE",
-      "price_fcfa": 7570.0,
-      "daily_change_pct": 0.0,
+      "price_fcfa": 7500.0,
+      "daily_change_pct": -0.92,
       "ytd_change_pct": -0.07,
-      "pe_ratio": 7.55,
-      "market_cap_fcfa": 117027022120.0
+      "pe_ratio": 7.48,
+      "market_cap_fcfa": 115944870000.0
     },
     {
       "symbol": "SGBC",
       "company": "SOCIETE GENERALE COTE D'IVOIRE",
-      "price_fcfa": 36800.0,
-      "daily_change_pct": -0.53,
+      "price_fcfa": 36995.0,
+      "daily_change_pct": 0.0,
       "ytd_change_pct": 0.24,
       "pe_ratio": 11.36,
-      "market_cap_fcfa": 1144888848000.0
+      "market_cap_fcfa": 1150955514450.0
     },
     {
       "symbol": "SMBC",
       "company": "SMB COTE D'IVOIRE",
       "price_fcfa": 17500.0,
       "daily_change_pct": 1.45,
-      "ytd_change_pct": 0.82,
-      "pe_ratio": 10.28,
+      "ytd_change_pct": 0.84,
+      "pe_ratio": 10.43,
       "market_cap_fcfa": 136416000000.0
     },
     {
       "symbol": "SNTS",
       "company": "SONATEL SENEGAL",
-      "price_fcfa": 3900.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.49,
-      "pe_ratio": 9.43,
-      "market_cap_fcfa": 3900000000000.0
+      "price_fcfa": 4000.0,
+      "daily_change_pct": 2.56,
+      "ytd_change_pct": 0.53,
+      "pe_ratio": 9.67,
+      "market_cap_fcfa": 4000000000000.0
     },
     {
       "symbol": "SPHC",
       "company": "SAPH COTE D'IVOIRE",
-      "price_fcfa": 7510.0,
-      "daily_change_pct": -0.53,
+      "price_fcfa": 7600.0,
+      "daily_change_pct": 0.66,
       "ytd_change_pct": -0.04,
-      "pe_ratio": 7.73,
-      "market_cap_fcfa": 191940617550.0
+      "pe_ratio": 7.78,
+      "market_cap_fcfa": 194240838000.0
     },
     {
       "symbol": "TTLC",
       "company": "TOTALENERGIES MARKETING COTE D'IVOIRE",
       "price_fcfa": 2640.0,
       "daily_change_pct": -7.21,
-      "ytd_change_pct": 0.22,
-      "pe_ratio": 19.71,
+      "ytd_change_pct": 0.13,
+      "pe_ratio": 18.29,
       "market_cap_fcfa": 166218624000.0
     },
     {
       "symbol": "TTLS",
       "company": "TOTALENERGIES MARKETING SENEGAL",
-      "price_fcfa": 3470.0,
-      "daily_change_pct": 0.0,
-      "ytd_change_pct": 0.39,
-      "pe_ratio": 16.68,
-      "market_cap_fcfa": 113044619000.0
+      "price_fcfa": 3450.0,
+      "daily_change_pct": -0.58,
+      "ytd_change_pct": 0.38,
+      "pe_ratio": 16.58,
+      "market_cap_fcfa": 112393065000.0
     },
     {
       "symbol": "SIBC",
@@ -98,20 +98,20 @@
     {
       "symbol": "ECOC",
       "company": "ECOBANK COTE D'IVOIRE",
-      "price_fcfa": 13990.0,
-      "daily_change_pct": 2.08,
-      "ytd_change_pct": -0.14,
-      "pe_ratio": 11.88,
-      "market_cap_fcfa": 770157894000.0
+      "price_fcfa": 13995.0,
+      "daily_change_pct": 2.12,
+      "ytd_change_pct": -0.13,
+      "pe_ratio": 12.14,
+      "market_cap_fcfa": 770433147000.0
     },
     {
       "symbol": "ORAC",
       "company": "ORANGE COTE D'IVOIRE",
-      "price_fcfa": 20990.0,
-      "daily_change_pct": 4.95,
-      "ytd_change_pct": 0.4,
-      "pe_ratio": 17.96,
-      "market_cap_fcfa": 3162255796500.0
+      "price_fcfa": 19800.0,
+      "daily_change_pct": -1.0,
+      "ytd_change_pct": 0.39,
+      "pe_ratio": 17.78,
+      "market_cap_fcfa": 2982975930000.0
     }
   ],
   "count": 12,
@@ -122,5 +122,5 @@
     "Les données de marché ne remplacent pas les rapports financiers des émetteurs.",
     "Les données manquantes restent nulles ; aucun cours ou ratio n'est estimé."
   ],
-  "last_attempt_at": "2026-12-18T12:51:17.607655+00:00"
+  "last_attempt_at": "2026-12-18T22:01:56.030790+00:00"
 }
