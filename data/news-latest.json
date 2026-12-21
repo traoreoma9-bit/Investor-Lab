@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-21T05:45:24.239560+00:00",
-  "retrieved_at": "2026-12-21T05:45:24.239560+00:00",
-  "last_attempt_at": "2026-12-21T05:45:24.239560+00:00",
+  "generated_at": "2026-12-21T15:29:38.143256+00:00",
+  "retrieved_at": "2026-12-21T15:29:38.143256+00:00",
+  "last_attempt_at": "2026-12-21T15:29:38.143256+00:00",
   "feeds_checked": 1,
   "feeds_ok": 1,
   "feeds": [
@@ -12,14 +12,14 @@
   ],
   "items": [
     {
+      "title": "Note mensuelle de conjoncture économique dans les pays de l'UEMOA - novembre 2026",
+      "url": "https://www.bceao.int/fr/publications/note-mensuelle-de-conjoncture-economique-dans-les-pays-de-luemoa-novembre-2026",
+      "published_at": "2026-12-21T08:57:21+00:00"
+    },
+    {
       "title": "Sélection d'un prestataire pour le nettoyage des immeubles de l'Agence Principale et de la résidence de fonction du Directeur National de la BCEAO à Bamako",
       "url": "https://www.bceao.int/fr/appels-offres/selection-dun-prestataire-pour-le-nettoyage-des-immeubles-de-lagence-principale-et-de",
       "published_at": "2026-12-18T18:50:12+00:00"
-    },
-    {
-      "title": "Avis d’appel d’offres des adjudications n°51/H/2026, 13/M/2026 et 13/OdR/2026 du 21 décembre 2026",
-      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-des-adjudications-ndeg51h2026-13m2026-et-13odr2026-du-21-decembre",
-      "published_at": "2026-12-18T09:47:27+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
