@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-24T06:11:14.348614+00:00",
-  "retrieved_at": "2026-12-24T06:11:14.348614+00:00",
-  "last_attempt_at": "2026-12-24T06:11:14.348614+00:00",
+  "generated_at": "2026-12-24T13:57:24.125451+00:00",
+  "retrieved_at": "2026-12-24T13:57:24.125451+00:00",
+  "last_attempt_at": "2026-12-24T13:57:24.125451+00:00",
   "feeds_checked": 1,
   "feeds_ok": 1,
   "feeds": [
@@ -12,14 +12,14 @@
   ],
   "items": [
     {
+      "title": "30ᵉ session ordinaire du Comité de Stabilité Financière dans l'UMOA (CSF-UMOA)",
+      "url": "https://www.bceao.int/fr/communique-presse/30-session-ordinaire-du-comite-de-stabilite-financiere-dans-lumoa-csf-umoa",
+      "published_at": "2026-12-24T08:50:14+00:00"
+    },
+    {
       "title": "Avis d’appel d’offres des adjudications n°51/H/2026, 13/M/2026 et 13/OdR/2026 du 21 décembre 2026",
       "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-des-adjudications-ndeg51h2026-13m2026-et-13odr2026-du-21-decembre",
       "published_at": "2026-12-23T08:30:03+00:00"
-    },
-    {
-      "title": "Sélection d'un prestataire en vue de la fourniture et l’installation d’une solution de gestion de la conformité des configurations au Siège de la BCEAO",
-      "url": "https://www.bceao.int/fr/appels-offres/selection-dun-prestataire-en-vue-de-la-fourniture-et-linstallation-dune-solution-de",
-      "published_at": "2026-12-22T18:19:00+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
