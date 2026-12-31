@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-31T06:29:09.747576+00:00",
-  "retrieved_at": "2026-12-31T06:29:09.747576+00:00",
-  "last_attempt_at": "2026-12-31T06:29:09.747576+00:00",
+  "generated_at": "2026-12-31T19:53:53.393939+00:00",
+  "retrieved_at": "2026-12-31T19:53:53.393939+00:00",
+  "last_attempt_at": "2026-12-31T19:53:53.393939+00:00",
   "feeds_checked": 1,
   "feeds_ok": 1,
   "feeds": [
@@ -12,14 +12,14 @@
   ],
   "items": [
     {
-      "title": "Sélection d'un prestataire pour la fourniture et l'installation d'une solution de gestion de la conformité des configurations à la BCEAO (Relance)",
-      "url": "https://www.bceao.int/fr/appels-offres/selection-dun-prestataire-pour-la-fourniture-et-linstallation-dune-solution-de",
-      "published_at": "2026-12-29T17:28:35+00:00"
+      "title": "Avis d’appel d’offres de l’adjudication n°01/H/2027 du 04 janvier 2027",
+      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-de-ladjudication-ndeg01h2027-du-04-janvier-2027",
+      "published_at": "2026-12-31T18:47:20+00:00"
     },
     {
-      "title": "Sélection d'un prestataire pour l'acquisition et la mise en œuvre d'une solution de gestion des certificats numériques",
-      "url": "https://www.bceao.int/fr/appels-offres/selection-dun-prestataire-pour-lacquisition-et-la-mise-en-oeuvre-dune-solution-de",
-      "published_at": "2026-12-29T15:11:59+00:00"
+      "title": "Avis d'appel d'offres relatif à l'émission simultanée de Bons et Obligations du Trésor de Côte d'Ivoire du 05 janvier 2027",
+      "url": "https://www.bceao.int/fr/appels-offres/avis-dappel-doffres-relatif-lemission-simultanee-de-bons-et-obligations-du-tresor-539",
+      "published_at": "2026-12-31T18:41:52+00:00"
     },
     {
       "title": "Circulation des billets dans l'espace UMOA",
